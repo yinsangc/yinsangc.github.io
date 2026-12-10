@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>世界和平</title>
   <meta name="description" content="yinsangc" />
   <meta property="og:type" content="website" />
@@ -21,12 +23,18 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       background: #02050d;
       color: #f8fafc;
       font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "PingFang SC", "Microsoft YaHei", serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     #globe {
@@ -55,6 +63,7 @@
       user-select: none;
       padding: 24px;
       text-align: center;
+      animation: fadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
 
     .title-wrap {
@@ -63,7 +72,13 @@
       flex-direction: column;
       align-items: center;
       padding: 24px 44px;
-      animation: fadeUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      will-change: opacity, transform;
+    }
+
+    .title-wrap.zoomed {
+      opacity: 0.22;
+      transform: scale(0.95);
     }
 
     .title-wrap::before {
@@ -117,7 +132,7 @@
       position: fixed;
       left: 0;
       right: 0;
-      bottom: max(20px, env(safe-area-inset-bottom));
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
       z-index: 10;
       display: flex;
       flex-direction: column;
@@ -158,13 +173,29 @@
     }
 
     @media (max-width: 640px) {
+      .overlay {
+        padding: 16px;
+      }
+      .title-wrap {
+        padding: 16px 20px;
+      }
       .headline {
-        letter-spacing: 0.24em;
-        text-indent: 0.24em;
+        font-size: clamp(2.45rem, 11.5vw, 3.6rem);
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+        white-space: nowrap;
+      }
+      .divider {
+        margin: 14px 0 11px;
       }
       .subtitle {
+        font-size: clamp(0.68rem, 2.8vw, 0.84rem);
         letter-spacing: 0.42em;
         text-indent: 0.42em;
+      }
+      .hint {
+        font-size: 11px;
+        letter-spacing: 0.12em;
       }
     }
   </style>
@@ -173,7 +204,7 @@
   <canvas id="globe" aria-label="NASA 高精度 4K 三维地球动画"></canvas>
 
   <main class="overlay">
-    <div class="title-wrap">
+    <div class="title-wrap" id="titleWrap">
       <h1 class="headline">世界和平</h1>
       <div class="divider" aria-hidden="true"></div>
       <p class="subtitle">WORLD PEACE</p>
@@ -181,7 +212,7 @@
   </main>
 
   <footer class="footer">
-    <span class="hint" id="hint">拖拽旋转 · 滚轮缩放</span>
+    <span class="hint" id="hint">拖拽旋转 · 滚轮缩放 · 双击放大</span>
     <span class="domain">yinsangc.wwxx.uk</span>
   </footer>
 
@@ -191,6 +222,11 @@
 
       const canvas = document.getElementById('globe');
       const hintEl = document.getElementById('hint');
+      const titleWrap = document.getElementById('titleWrap');
+      const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+      if (hintEl && isTouchDevice) {
+        hintEl.textContent = '单指旋转 · 双指缩放 · 双击放大';
+      }
       const gl = canvas.getContext('webgl', {
         antialias: true,
         alpha: false,
@@ -861,7 +897,7 @@
       }
 
       /* ============================================================
-         5. Interactive Camera, Inertia & Responsive Sizing
+         5. Interactive Camera, Multi-Touch Pinch/Drag, Double-Tap & 120Hz Inertia
          ============================================================ */
       // Start facing East Asia / China / Himalayas / Western Pacific
       let rotY = -1.86;
@@ -870,10 +906,18 @@
       let velX = 0;
       let camDist = 3.55;
       let targetDist = 3.55;
-      let isDragging = false;
-      let lastX = 0;
-      let lastY = 0;
       let interacted = false;
+
+      const MIN_DIST = 1.48;
+      const MAX_DIST = 5.4;
+
+      function getIdealDist() {
+        const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+        if (aspect < 0.62) return 4.95;      // Narrow portrait phones (e.g. 9:19.5)
+        if (aspect < 0.85) return 4.45;      // Standard portrait phones / tablets
+        if (aspect < 1.15) return 3.90;      // Square / small landscape
+        return 3.55;                         // Desktop / wide landscape
+      }
 
       function markInteracted() {
         if (!interacted) {
@@ -882,61 +926,188 @@
         }
       }
 
-      function updateBaseZoom() {
-        const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
-        const ideal = aspect < 0.85 ? 4.45 : (aspect < 1.15 ? 3.9 : 3.55);
-        if (!interacted) {
+      function updateBaseZoom(forceIdeal) {
+        const ideal = getIdealDist();
+        if (!interacted || forceIdeal) {
           targetDist = ideal;
-          camDist = ideal;
+          if (!interacted) camDist = ideal;
         }
       }
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
         gl.viewport(0, 0, canvas.width, canvas.height);
-        updateBaseZoom();
+        updateBaseZoom(false);
       }
       window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', () => setTimeout(resize, 120));
       resize();
 
+      // Multi-pointer state (supports 1-finger drag + 2-finger pinch zoom seamlessly)
+      const activePointers = new Map();
+      let prevPinchDist = 0;
+      let prevMidX = 0;
+      let prevMidY = 0;
+      let lastMoveTime = 0;
+
+      // Tap / double-tap detection
+      let tapStartTime = 0;
+      let tapStartX = 0;
+      let tapStartY = 0;
+      let tapMoved = false;
+      let lastTapTime = 0;
+      let lastTapX = 0;
+      let lastTapY = 0;
+
+      function getPinchMetrics() {
+        const pts = Array.from(activePointers.values());
+        const dx = pts[1].x - pts[0].x;
+        const dy = pts[1].y - pts[0].y;
+        return {
+          dist: Math.hypot(dx, dy),
+          midX: (pts[0].x + pts[1].x) * 0.5,
+          midY: (pts[0].y + pts[1].y) * 0.5
+        };
+      }
+
+      function toggleZoomPreset() {
+        const ideal = getIdealDist();
+        const zoomInDist = isTouchDevice ? 2.15 : 2.05;
+        targetDist = targetDist > ideal * 0.78 ? zoomInDist : ideal;
+        velX *= 0.25;
+        velY *= 0.25;
+      }
+
+      // Guard against browser pull-to-refresh / pinch-zoom on older iOS & WeChat WebViews
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.cancelable) e.preventDefault();
+      }, { passive: false });
+
       canvas.addEventListener('pointerdown', (e) => {
-        isDragging = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        velX = 0;
-        velY = 0;
-        canvas.setPointerCapture(e.pointerId);
+        if (e.button && e.button !== 0) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         markInteracted();
+
+        if (activePointers.size === 1) {
+          velX = 0;
+          velY = 0;
+          tapStartTime = performance.now();
+          lastMoveTime = tapStartTime;
+          tapStartX = e.clientX;
+          tapStartY = e.clientY;
+          tapMoved = false;
+        } else if (activePointers.size === 2) {
+          tapMoved = true;
+          velX = 0;
+          velY = 0;
+          const m = getPinchMetrics();
+          prevPinchDist = m.dist;
+          prevMidX = m.midX;
+          prevMidY = m.midY;
+        }
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        velY = dx * 0.0055;
-        velX = dy * 0.0055;
-        rotY += velY;
-        rotX = Math.max(-1.25, Math.min(1.25, rotX + velX));
+        const prev = activePointers.get(e.pointerId);
+        if (!prev) return;
+
+        const currX = e.clientX;
+        const currY = e.clientY;
+
+        if (activePointers.size === 1) {
+          const dx = currX - prev.x;
+          const dy = currY - prev.y;
+          prev.x = currX;
+          prev.y = currY;
+
+          if (!tapMoved && Math.hypot(currX - tapStartX, currY - tapStartY) > 10) {
+            tapMoved = true;
+          }
+
+          // Scale drag speed smoothly with zoom level so close-up inspection feels precise
+          const baseSens = isTouchDevice ? 0.0064 : 0.0054;
+          const zoomScale = Math.max(0.32, Math.min(1.25, camDist / 3.55));
+          const stepY = dx * baseSens * zoomScale;
+          const stepX = dy * baseSens * zoomScale;
+
+          rotY += stepY;
+          rotX = Math.max(-1.28, Math.min(1.28, rotX + stepX));
+          // Normalize flick velocity by touch sample interval for identical feel on 60Hz & 120Hz phones
+          const nowMove = performance.now();
+          const evDt = Math.max(0.35, Math.min(2.5, (nowMove - lastMoveTime) / 16.6667));
+          lastMoveTime = nowMove;
+          velY = Math.max(-0.09, Math.min(0.09, velY * 0.45 + (stepY / evDt) * 0.55));
+          velX = Math.max(-0.09, Math.min(0.09, velX * 0.45 + (stepX / evDt) * 0.55));
+        } else if (activePointers.size >= 2) {
+          prev.x = currX;
+          prev.y = currY;
+          const m = getPinchMetrics();
+          if (prevPinchDist > 8 && m.dist > 8) {
+            const scale = prevPinchDist / m.dist;
+            targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist * scale));
+          }
+          // Allow subtle 2-finger pan while pinching
+          const zoomScale = Math.max(0.32, Math.min(1.25, camDist / 3.55));
+          rotY += (m.midX - prevMidX) * 0.0038 * zoomScale;
+          rotX = Math.max(-1.28, Math.min(1.28, rotX + (m.midY - prevMidY) * 0.0038 * zoomScale));
+          prevPinchDist = m.dist;
+          prevMidX = m.midX;
+          prevMidY = m.midY;
+        }
       });
 
-      function endDrag() { isDragging = false; }
-      canvas.addEventListener('pointerup', endDrag);
-      canvas.addEventListener('pointercancel', endDrag);
+      function handlePointerEnd(e) {
+        if (!activePointers.has(e.pointerId)) return;
+        const wasSingle = activePointers.size === 1;
+        activePointers.delete(e.pointerId);
+
+        if (activePointers.size === 2) {
+          const m = getPinchMetrics();
+          prevPinchDist = m.dist;
+          prevMidX = m.midX;
+          prevMidY = m.midY;
+        } else if (activePointers.size === 1) {
+          // Zero jump when lifting one finger out of a pinch
+          velX = 0;
+          velY = 0;
+          tapMoved = true;
+        } else if (wasSingle && !tapMoved) {
+          const now = performance.now();
+          const pressDuration = now - tapStartTime;
+          if (pressDuration < 260) {
+            if (now - lastTapTime < 330 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 42) {
+              toggleZoomPreset();
+              lastTapTime = 0;
+            } else {
+              lastTapTime = now;
+              lastTapX = e.clientX;
+              lastTapY = e.clientY;
+            }
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerup', handlePointerEnd);
+      canvas.addEventListener('pointercancel', handlePointerEnd);
 
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
         markInteracted();
-        targetDist = Math.max(1.55, Math.min(5.2, targetDist + e.deltaY * 0.0018));
+        targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist + e.deltaY * 0.0018));
       }, { passive: false });
 
       /* ============================================================
-         6. Render Loop
+         6. Frame-Rate-Independent Render Loop (60Hz / 120Hz + Battery Saver)
          ============================================================ */
       const startTime = performance.now();
+      let lastFrameTime = startTime;
+      let rafId = 0;
+      let isPageVisible = !document.hidden;
       // Raking golden sunlight to carve real NASA Himalayan / Andean / Alpine mountain relief
       const sunRaw = [0.84, 0.30, 0.48];
       const sunLen = Math.hypot(sunRaw[0], sunRaw[1], sunRaw[2]);
@@ -977,10 +1148,15 @@
       }
 
       function render(now) {
+        if (!isPageVisible) return;
+
+        // Normalize delta to 60fps units so 120Hz phones & 60Hz screens feel identical
+        const dt = Math.min(Math.max((now - lastFrameTime) / 16.6667, 0.1), 2.5);
+        lastFrameTime = now;
+
         const t = (now - startTime) * 0.001;
         const cloudShift = (t * 0.0022) % 1.0;
 
-        // Smooth fade-in once textures are ready (or graceful partial reveal after 1.2s)
         let reveal = 0.0;
         if (revealStart > 0) {
           reveal = Math.min(1.0, (now - revealStart) / 650);
@@ -989,13 +1165,24 @@
           reveal = Math.min(1.0, (t - 1.0) * 1.4);
         }
 
-        if (!isDragging) {
-          rotY += 0.0012 + velY;
-          rotX = Math.max(-1.25, Math.min(1.25, rotX + velX));
-          velY *= 0.94;
-          velX *= 0.94;
+        if (activePointers.size === 0) {
+          rotY += (0.0012 + velY) * dt;
+          rotX = Math.max(-1.28, Math.min(1.28, rotX + velX * dt));
+          const decay = Math.pow(0.94, dt);
+          velY *= decay;
+          velX *= decay;
+          if (Math.abs(velY) < 1e-5) velY = 0;
+          if (Math.abs(velX) < 1e-5) velX = 0;
         }
-        camDist += (targetDist - camDist) * 0.08;
+
+        const zoomLerp = 1.0 - Math.pow(0.90, dt);
+        camDist += (targetDist - camDist) * zoomLerp;
+
+        // Gently dim center title when zoomed in close so user can admire terrain unobstructed
+        if (titleWrap) {
+          const isZoomedClose = camDist < getIdealDist() * 0.74;
+          titleWrap.classList.toggle('zoomed', isZoomedClose);
+        }
 
         gl.clearColor(0.005, 0.014, 0.036, 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1097,10 +1284,22 @@
           gl.depthMask(true);
         }
 
-        requestAnimationFrame(render);
+        rafId = requestAnimationFrame(render);
       }
 
-      requestAnimationFrame(render);
+      document.addEventListener('visibilitychange', () => {
+        isPageVisible = !document.hidden;
+        if (isPageVisible) {
+          lastFrameTime = performance.now();
+          activePointers.clear();
+          rafId = requestAnimationFrame(render);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      });
+
+      rafId = requestAnimationFrame(render);
     })();
   </script>
 </body>
