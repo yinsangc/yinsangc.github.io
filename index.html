@@ -14,6 +14,17 @@
   <meta name="twitter:description" content="yinsangc" />
   <meta name="theme-color" content="#02050d" />
   <style>
+    :root {
+      /* Ice-Blue Starlight Palette */
+      --star-core: #E8F6FF;    /* 碎星白蓝 */
+      --star-ice: #CBEBFF;     /* 天狼冰蓝 */
+      --star-cyan: #AEEFFF;    /* 星尘青蓝 */
+      --star-milky: #B8E3FF;   /* 银河微光 */
+      --star-nebula: #C7D8FF;  /* 星云紫蓝 */
+      --star-meteor: #89C4FF;  /* 流星尾蓝 */
+      --space-bg: #02050d;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -26,8 +37,8 @@
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #02050d;
-      color: #f8fafc;
+      background: var(--space-bg);
+      color: var(--star-core);
       font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "PingFang SC", "Microsoft YaHei", serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -35,6 +46,24 @@
       -webkit-tap-highlight-color: transparent;
       -webkit-user-select: none;
       user-select: none;
+    }
+
+    /* ============================================================
+       VIEW 1: 3D NASA Earth Homepage + Below-Globe yinsangc Entry
+       ============================================================ */
+    #earthView {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    #earthView.is-hidden {
+      opacity: 0;
+      transform: scale(1.09);
+      pointer-events: none;
     }
 
     #globe {
@@ -60,7 +89,6 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      user-select: none;
       padding: 24px;
       text-align: center;
       animation: fadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -72,13 +100,14 @@
       flex-direction: column;
       align-items: center;
       padding: 24px 44px;
+      transform: translateY(-4vh);
       transition: opacity 0.45s ease, transform 0.45s ease;
       will-change: opacity, transform;
     }
 
     .title-wrap.zoomed {
-      opacity: 0.22;
-      transform: scale(0.95);
+      opacity: 0.20;
+      transform: translateY(-4vh) scale(0.94);
     }
 
     .title-wrap::before {
@@ -96,58 +125,154 @@
     }
 
     .headline {
-      font-size: clamp(3.1rem, 8.2vw, 6.8rem);
+      font-size: clamp(3.0rem, 7.8vw, 6.4rem);
       font-weight: 700;
       line-height: 1.15;
       letter-spacing: 0.34em;
       text-indent: 0.34em;
       color: #ffffff;
-      background: linear-gradient(180deg, #ffffff 15%, #e8f2ff 75%, #bad8ff 100%);
+      background: linear-gradient(180deg, #ffffff 15%, var(--star-core) 72%, var(--star-milky) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 6px 28px rgba(0, 8, 24, 0.92))
-              drop-shadow(0 0 36px rgba(125, 200, 255, 0.34));
+              drop-shadow(0 0 36px rgba(137, 196, 255, 0.34));
     }
 
     .divider {
       width: clamp(48px, 8vw, 92px);
       height: 1px;
       margin: 18px 0 14px;
-      background: linear-gradient(90deg, transparent, rgba(186, 224, 255, 0.85), transparent);
-      box-shadow: 0 0 12px rgba(125, 200, 255, 0.5);
+      background: linear-gradient(90deg, transparent, rgba(203, 235, 255, 0.85), transparent);
+      box-shadow: 0 0 12px rgba(174, 239, 255, 0.55);
     }
 
     .subtitle {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      font-size: clamp(0.72rem, 1.35vw, 0.96rem);
+      font-size: clamp(0.72rem, 1.3vw, 0.94rem);
       font-weight: 400;
       letter-spacing: 0.62em;
       text-indent: 0.62em;
-      color: rgba(226, 240, 255, 0.84);
+      color: rgba(232, 246, 255, 0.84);
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
     }
 
-    .footer {
+    /* Below-Earth Hand-Drawn yinsangc Entrance Portal */
+    .earth-portal-dock {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
-      z-index: 10;
+      bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px));
+      z-index: 15;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
       pointer-events: none;
-      user-select: none;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.36s ease, transform 0.38s ease, visibility 0.38s ease;
+    }
+
+    .earth-portal-dock.zoomed {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.92);
+      pointer-events: none;
+    }
+
+    .earth-portal-dock.zoomed .entry-trigger {
+      pointer-events: none;
+    }
+
+    .entry-trigger {
+      position: relative;
+      pointer-events: auto;
+      background: none;
+      border: none;
+      padding: 8px 24px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      outline: none;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.42s ease;
+    }
+
+    .entry-trigger::before {
+      content: "";
+      position: absolute;
+      inset: 6px 14px 4px;
+      border-radius: 999px;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(137, 196, 255, 0.16) 0%,
+        rgba(174, 239, 255, 0.05) 52%,
+        transparent 75%
+      );
+      opacity: 0.65;
+      transition: opacity 0.42s ease, transform 0.42s ease;
+      pointer-events: none;
+    }
+
+    .entry-logo {
+      display: block;
+      height: clamp(74px, 12.2vh, 118px);
+      width: auto;
+      max-width: min(76vw, 240px);
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(232, 246, 255, 0.62))
+              drop-shadow(0 0 24px rgba(174, 239, 255, 0.36))
+              drop-shadow(0 4px 16px rgba(2, 6, 18, 0.85));
+      animation: logoBreathe 4.6s ease-in-out infinite;
+      transition: filter 0.38s ease, transform 0.38s ease;
+    }
+
+    .entry-hairline {
+      width: 64px;
+      height: 1px;
+      margin-top: 2px;
+      background: linear-gradient(90deg, transparent, rgba(174, 239, 255, 0.78), transparent);
+      box-shadow: 0 0 12px rgba(137, 196, 255, 0.65);
+      opacity: 0.72;
+      transition: width 0.38s ease, opacity 0.38s ease;
+    }
+
+    .entry-trigger:hover,
+    .entry-trigger:focus-visible {
+      transform: translateY(-4px) scale(1.045);
+    }
+
+    .entry-trigger:hover::before,
+    .entry-trigger:focus-visible::before {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+
+    .entry-trigger:hover .entry-logo,
+    .entry-trigger:focus-visible .entry-logo {
+      filter: drop-shadow(0 0 14px rgba(232, 246, 255, 0.92))
+              drop-shadow(0 0 34px rgba(174, 239, 255, 0.65))
+              drop-shadow(0 0 54px rgba(137, 196, 255, 0.42));
+    }
+
+    .entry-trigger:hover .entry-hairline,
+    .entry-trigger:focus-visible .entry-hairline {
+      width: 112px;
+      opacity: 1;
+    }
+
+    .entry-trigger:active {
+      transform: translateY(-1px) scale(0.98);
     }
 
     .hint {
       font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: 0.16em;
-      color: rgba(203, 225, 255, 0.50);
+      color: rgba(203, 235, 255, 0.48);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
       transition: opacity 0.8s ease;
     }
 
@@ -155,10 +280,310 @@
       opacity: 0;
     }
 
-    .domain {
-      font-size: 12px;
+    @keyframes logoBreathe {
+      0%, 100% {
+        opacity: 0.90;
+        transform: translateY(0px);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-2.5px);
+      }
+    }
+
+    /* ============================================================
+       VIEW 2: Full Starry Sky Hub ("满天星空") — Ice-Blue Palette
+       ============================================================ */
+    #cosmosView {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.965);
+      transition: opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.88s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+      overflow: hidden;
+    }
+
+    #cosmosView.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    #cosmosCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    .cosmos-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(26px, env(safe-area-inset-top)) 24px max(24px, calc(env(safe-area-inset-bottom) + 12px));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Top yinsangc Crest inside Starry Sky */
+    .cosmos-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .cosmos-crest-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 16px;
+      outline: none;
+      transition: transform 0.35s ease, filter 0.35s ease;
+    }
+
+    .cosmos-crest-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .cosmos-crest {
+      display: block;
+      height: clamp(68px, 11.5vh, 108px);
+      width: auto;
+      filter: drop-shadow(0 0 12px rgba(232, 246, 255, 0.65))
+              drop-shadow(0 0 28px rgba(174, 239, 255, 0.38));
+    }
+
+    /* Main Hub Stage (Left 抽象日常 + Constellation Bridge + Right AI MIKU) */
+    .hub-stage {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .hub-stage.is-hidden {
+      display: none;
+    }
+
+    .portal-grid {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(28px, 9vw, 150px);
+      padding: 0 clamp(8px, 4vw, 48px);
+    }
+
+    /* Decorative Constellation Bridge SVG between Left & Right Portals */
+    .constellation-bridge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(44vw, 380px);
+      height: 220px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.88;
+    }
+
+    /* Symmetrical Frosted Starlight Portal Cards */
+    .portal-card {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      max-width: 310px;
+      min-height: 368px;
+      padding: 36px 26px 32px;
+      border-radius: 18px;
+      background: linear-gradient(
+        165deg,
+        rgba(184, 227, 255, 0.11) 0%,
+        rgba(199, 216, 255, 0.06) 45%,
+        rgba(12, 24, 48, 0.42) 100%
+      );
+      border: 1px solid rgba(203, 235, 255, 0.34);
+      box-shadow:
+        0 20px 54px rgba(1, 5, 16, 0.62),
+        inset 0 0 0 6px rgba(2, 6, 18, 0.16),
+        inset 0 0 32px rgba(174, 239, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: var(--star-core);
+      cursor: pointer;
+      outline: none;
+      font-family: inherit;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.42s ease,
+                  box-shadow 0.42s ease,
+                  background 0.42s ease;
+    }
+
+    /* Delicate Inner Frame matching Preview Mockup */
+    .portal-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(174, 239, 255, 0.22);
+      pointer-events: none;
+      transition: border-color 0.42s ease;
+    }
+
+    .portal-card:hover,
+    .portal-card:focus-visible {
+      transform: translateY(-7px);
+      border-color: rgba(174, 239, 255, 0.72);
+      background: linear-gradient(
+        165deg,
+        rgba(184, 227, 255, 0.17) 0%,
+        rgba(199, 216, 255, 0.10) 48%,
+        rgba(14, 30, 62, 0.50) 100%
+      );
+      box-shadow:
+        0 26px 64px rgba(1, 5, 18, 0.72),
+        0 0 38px rgba(137, 196, 255, 0.24),
+        inset 0 0 36px rgba(174, 239, 255, 0.14);
+    }
+
+    .portal-card:hover::before,
+    .portal-card:focus-visible::before {
+      border-color: rgba(232, 246, 255, 0.42);
+    }
+
+    .portal-card:active {
+      transform: translateY(-2px) scale(0.985);
+    }
+
+    /* Four tiny celestial star corners on cards */
+    .card-corner {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      color: var(--star-ice);
+      opacity: 0.78;
+      pointer-events: none;
+    }
+    .card-corner.tl { top: 12px; left: 12px; }
+    .card-corner.tr { top: 12px; right: 12px; }
+    .card-corner.bl { bottom: 12px; left: 12px; }
+    .card-corner.br { bottom: 12px; right: 12px; }
+
+    .card-icon {
+      width: 114px;
+      height: 114px;
+      margin-bottom: 24px;
+      filter: drop-shadow(0 0 18px rgba(174, 239, 255, 0.45));
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+    }
+
+    .portal-card:hover .card-icon {
+      transform: scale(1.07);
+      filter: drop-shadow(0 0 26px rgba(174, 239, 255, 0.75))
+              drop-shadow(0 0 12px rgba(232, 246, 255, 0.65));
+    }
+
+    .card-title {
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: clamp(1.48rem, 2.5vw, 1.82rem);
+      font-weight: 600;
       letter-spacing: 0.14em;
-      color: rgba(186, 214, 255, 0.38);
+      text-indent: 0.14em;
+      color: var(--star-core);
+      text-shadow: 0 0 18px rgba(174, 239, 255, 0.38);
+      margin-bottom: 10px;
+    }
+
+    .card-sub {
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 0.86rem;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      color: rgba(203, 235, 255, 0.74);
+    }
+
+    .card-bottom-star {
+      margin-top: 24px;
+      width: 110px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0.76;
+    }
+
+    .card-bottom-star::before,
+    .card-bottom-star::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(174, 239, 255, 0.55), transparent);
+    }
+
+    /* Bottom Pill Button ("← 返回地球") */
+    .cosmos-footer {
+      flex-shrink: 0;
+      padding-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(16, 30, 60, 0.48);
+      border: 1px solid rgba(184, 227, 255, 0.36);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--star-core);
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 8px 26px rgba(1, 5, 18, 0.55);
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .back-pill:hover,
+    .back-pill:focus-visible {
+      transform: translateY(-2px);
+      background: rgba(137, 196, 255, 0.18);
+      border-color: rgba(174, 239, 255, 0.78);
+      box-shadow: 0 10px 30px rgba(1, 5, 18, 0.62), 0 0 22px rgba(137, 196, 255, 0.32);
+    }
+
+    .back-pill:active {
+      transform: translateY(0) scale(0.97);
     }
 
     @keyframes fadeUp {
@@ -172,15 +597,77 @@
       }
     }
 
+    /* ============================================================
+       RESPONSIVE MOBILE & TABLET LAYOUT
+       ============================================================ */
+    @media (max-width: 780px) {
+      .portal-grid {
+        flex-direction: column;
+        gap: 20px;
+        padding: 0 8px;
+      }
+      .constellation-bridge {
+        width: 240px;
+        height: 120px;
+        transform: translate(-50%, -50%) rotate(90deg);
+        opacity: 0.55;
+      }
+      .portal-card {
+        width: 100%;
+        max-width: 340px;
+        min-height: 186px;
+        padding: 24px 22px 20px;
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 18px;
+      }
+      .card-icon {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+      .card-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .card-title {
+        font-size: 1.32rem;
+        margin-bottom: 6px;
+        text-indent: 0;
+      }
+      .card-sub {
+        font-size: 0.78rem;
+        letter-spacing: 0.16em;
+        text-indent: 0;
+      }
+      .card-bottom-star {
+        display: none;
+      }
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .gallery-slot {
+        min-height: 138px;
+      }
+    }
+
     @media (max-width: 640px) {
       .overlay {
         padding: 16px;
       }
       .title-wrap {
         padding: 16px 20px;
+        transform: translateY(-5vh);
+      }
+      .title-wrap.zoomed {
+        transform: translateY(-5vh) scale(0.94);
       }
       .headline {
-        font-size: clamp(2.45rem, 11.5vw, 3.6rem);
+        font-size: clamp(2.4rem, 11.2vw, 3.5rem);
         letter-spacing: 0.22em;
         text-indent: 0.22em;
         white-space: nowrap;
@@ -193,40 +680,779 @@
         letter-spacing: 0.42em;
         text-indent: 0.42em;
       }
+      .entry-logo {
+        height: clamp(66px, 10.5vh, 92px);
+      }
       .hint {
         font-size: 11px;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.10em;
+      }
+      .cosmos-crest {
+        height: clamp(58px, 9.2vh, 84px);
       }
     }
   </style>
 </head>
 <body>
-  <canvas id="globe" aria-label="NASA 高精度 4K 三维地球动画"></canvas>
+  <!-- ============================================================
+       SCREEN 1: 3D NASA EARTH + BELOW-GLOBE yinsangc ENTRY
+       ============================================================ -->
+  <section id="earthView" aria-label="世界和平三维地球主页">
+    <canvas id="globe" aria-label="NASA 高精度 4K 三维地球动画"></canvas>
 
-  <main class="overlay">
-    <div class="title-wrap" id="titleWrap">
-      <h1 class="headline">世界和平</h1>
-      <div class="divider" aria-hidden="true"></div>
-      <p class="subtitle">WORLD PEACE</p>
+    <main class="overlay">
+      <div class="title-wrap" id="titleWrap">
+        <h1 class="headline">世界和平</h1>
+        <div class="divider" aria-hidden="true"></div>
+        <p class="subtitle">WORLD PEACE</p>
+      </div>
+    </main>
+
+    <div class="earth-portal-dock" id="portalDock">
+      <button class="entry-trigger" id="enterCosmosBtn" type="button" aria-label="点击 yinsangc 进入满天星空">
+        <img class="entry-logo js-yinsangc-logo" alt="yinsangc" draggable="false" />
+        <span class="entry-hairline" aria-hidden="true"></span>
+      </button>
+      <span class="hint" id="hint">拖拽旋转 · 滚轮缩放 · 点击 yinsangc 进入星空</span>
     </div>
-  </main>
+  </section>
 
-  <footer class="footer">
-    <span class="hint" id="hint">拖拽旋转 · 滚轮缩放 · 双击放大</span>
-    <span class="domain">yinsangc.wwxx.uk</span>
-  </footer>
+  <!-- ============================================================
+       SCREEN 2: FULL STARRY SKY HUB ("满天星空")
+       ============================================================ -->
+  <section id="cosmosView" aria-label="yinsangc 满天星空" aria-hidden="true">
+    <canvas id="cosmosCanvas" aria-hidden="true"></canvas>
+
+    <div class="cosmos-shell">
+      <header class="cosmos-header">
+        <button class="cosmos-crest-btn" id="crestBtn" type="button" aria-label="yinsangc 星空徽标">
+          <img class="cosmos-crest js-yinsangc-logo" alt="yinsangc" draggable="false" />
+        </button>
+      </header>
+
+      <!-- Main Hub: Left 抽象日常 / Right AI MIKU -->
+      <div class="hub-stage" id="hubStage">
+        <div class="portal-grid">
+          <!-- Glowing Ice-Blue Constellation Bridge -->
+          <svg class="constellation-bridge" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+            <g stroke="#AEEFFF" stroke-opacity="0.34" stroke-width="1">
+              <line x1="18" y1="62" x2="108" y2="96" />
+              <line x1="108" y1="96" x2="212" y2="52" />
+              <line x1="212" y1="52" x2="342" y2="76" />
+              <line x1="108" y1="96" x2="104" y2="182" />
+              <line x1="104" y1="182" x2="226" y2="146" />
+              <line x1="226" y1="146" x2="212" y2="52" />
+              <line x1="226" y1="146" x2="342" y2="162" />
+              <line x1="18" y1="144" x2="104" y2="182" />
+              <line x1="108" y1="96" x2="226" y2="146" />
+              <line x1="104" y1="182" x2="212" y2="52" stroke-opacity="0.22" />
+              <line x1="168" y1="114" x2="212" y2="52" stroke-opacity="0.25" />
+            </g>
+            <!-- Hero Star Nodes (#E8F6FF core + #AEEFFF flare) -->
+            <g fill="#E8F6FF">
+              <path d="M108 86 L110.2 93.8 L118 96 L110.2 98.2 L108 106 L105.8 98.2 L98 96 L105.8 93.8 Z" />
+              <path d="M212 42 L214.2 49.8 L222 52 L214.2 54.2 L212 62 L209.8 54.2 L202 52 L209.8 49.8 Z" />
+              <path d="M104 172 L106.2 179.8 L114 182 L106.2 184.2 L104 192 L101.8 184.2 L94 182 L101.8 179.8 Z" />
+              <path d="M226 138 L227.8 144.2 L234 146 L227.8 147.8 L226 154 L224.2 147.8 L218 146 L224.2 144.2 Z" fill="#AEEFFF" />
+              <circle cx="168" cy="114" r="2.2" fill="#CBEBFF" />
+              <circle cx="18" cy="62" r="1.8" fill="#89C4FF" />
+              <circle cx="342" cy="76" r="1.8" fill="#89C4FF" />
+              <circle cx="18" cy="144" r="1.6" fill="#C7D8FF" />
+              <circle cx="342" cy="162" r="1.6" fill="#C7D8FF" />
+            </g>
+          </svg>
+
+          <!-- LEFT PORTAL: 抽象日常 (Douyin) -->
+          <a class="portal-card" id="openAbstractBtn" href="https://v.douyin.com/qNRtZsItW8w/" target="_blank" rel="noopener noreferrer" aria-label="进入抽象日常">
+            <svg class="card-corner tl" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+            <svg class="card-corner tr" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+            <svg class="card-corner bl" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+            <svg class="card-corner br" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+
+            <svg class="card-icon" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="prismFill" x1="25" y1="20" x2="95" y2="95" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E8F6FF" stop-opacity="0.34"/>
+                  <stop offset="55%" stop-color="#AEEFFF" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#C7D8FF" stop-opacity="0.28"/>
+                </linearGradient>
+                <linearGradient id="rayOut" x1="68" y1="54" x2="112" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E8F6FF" stop-opacity="0.95"/>
+                  <stop offset="45%" stop-color="#AEEFFF" stop-opacity="0.65"/>
+                  <stop offset="100%" stop-color="#C7D8FF" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line x1="12" y1="68" x2="46" y2="56" stroke="#E8F6FF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+              <path d="M68 54 L112 36 L114 48 L72 60 Z" fill="url(#rayOut)" opacity="0.55"/>
+              <line x1="68" y1="54" x2="110" y2="38" stroke="#AEEFFF" stroke-width="1.3" stroke-opacity="0.85"/>
+              <line x1="70" y1="57" x2="111" y2="46" stroke="#C7D8FF" stroke-width="1.2" stroke-opacity="0.72"/>
+              <line x1="72" y1="60" x2="108" y2="55" stroke="#89C4FF" stroke-width="1.1" stroke-opacity="0.68"/>
+              <polygon points="58,20 26,82 60,96 90,78" fill="url(#prismFill)" stroke="#CBEBFF" stroke-width="1.5" stroke-linejoin="round"/>
+              <line x1="58" y1="20" x2="60" y2="96" stroke="#E8F6FF" stroke-width="1.4" stroke-opacity="0.9"/>
+              <line x1="26" y1="82" x2="90" y2="78" stroke="#AEEFFF" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 3"/>
+              <path d="M96 24 L97.5 28.5 L102 30 L97.5 31.5 L96 36 L94.5 31.5 L90 30 L94.5 28.5 Z" fill="#E8F6FF"/>
+              <circle cx="24" cy="40" r="1.8" fill="#AEEFFF"/>
+              <circle cx="88" cy="96" r="1.6" fill="#C7D8FF"/>
+            </svg>
+
+            <div class="card-copy">
+              <div class="card-title">抽象日常</div>
+              <div class="card-sub">影像 · 随记 · 碎片</div>
+            </div>
+
+            <div class="card-bottom-star" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#E8F6FF"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+            </div>
+          </a>
+
+          <!-- RIGHT PORTAL: AI MIKU (Xiaohongshu) -->
+          <a class="portal-card" id="openMikuBtn" href="https://xhslink.com/o/73ljT4E3K8k" target="_blank" rel="noopener noreferrer" aria-label="进入 AI MIKU">
+            <svg class="card-corner tl" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+            <svg class="card-corner tr" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+            <svg class="card-corner bl" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+            <svg class="card-corner br" viewBox="0 0 12 12" fill="currentColor"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+
+            <svg class="card-icon" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="planetGlow" cx="42%" cy="38%" r="60%">
+                  <stop offset="0%" stop-color="#E8F6FF" stop-opacity="0.42"/>
+                  <stop offset="55%" stop-color="#AEEFFF" stop-opacity="0.18"/>
+                  <stop offset="100%" stop-color="#89C4FF" stop-opacity="0.06"/>
+                </radialGradient>
+                <linearGradient id="ringStroke" x1="14" y1="80" x2="108" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#89C4FF" stop-opacity="0.45"/>
+                  <stop offset="50%" stop-color="#E8F6FF" stop-opacity="0.98"/>
+                  <stop offset="100%" stop-color="#AEEFFF" stop-opacity="0.72"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="60" cy="62" rx="48" ry="15" transform="rotate(-22 60 62)" stroke="url(#ringStroke)" stroke-width="1.5" stroke-opacity="0.75"/>
+              <ellipse cx="60" cy="62" rx="39" ry="11.5" transform="rotate(-22 60 62)" stroke="#AEEFFF" stroke-width="0.9" stroke-opacity="0.42" stroke-dasharray="3 4"/>
+              <circle cx="60" cy="62" r="27" fill="url(#planetGlow)" stroke="#AEEFFF" stroke-width="1.7"/>
+              <circle cx="60" cy="62" r="24" stroke="#E8F6FF" stroke-opacity="0.32" stroke-width="0.8"/>
+              <path d="M88 26 L90 32 L96 34 L90 36 L88 42 L86 36 L80 34 L86 32 Z" fill="#E8F6FF"/>
+              <path d="M26 32 L27.3 36.2 L31.5 37.5 L27.3 38.8 L26 43 L24.7 38.8 L20.5 37.5 L24.7 36.2 Z" fill="#AEEFFF"/>
+              <circle cx="96" cy="78" r="2.2" fill="#CBEBFF"/>
+              <circle cx="25" cy="84" r="1.8" fill="#89C4FF"/>
+              <circle cx="68" cy="24" r="1.5" fill="#C7D8FF"/>
+            </svg>
+
+            <div class="card-copy">
+              <div class="card-title">AI MIKU</div>
+              <div class="card-sub">数字幻境 · 作品集</div>
+            </div>
+
+            <div class="card-bottom-star" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#AEEFFF"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z"/></svg>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <footer class="cosmos-footer">
+        <button class="back-pill" id="cosmosBackBtn" type="button">← 返回地球</button>
+      </footer>
+    </div>
+  </section>
 
   <script>
     (function () {
       'use strict';
 
+      /* ============================================================
+         0. Embedded Hand-Drawn Transparent yinsangc Logo + State Router
+         ============================================================ */
+      const LOGO_SRC = 'data:image/png;base64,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';
+      document.querySelectorAll('.js-yinsangc-logo').forEach((img) => {
+        img.src = LOGO_SRC;
+      });
+
+      const earthView = document.getElementById('earthView');
+      const cosmosView = document.getElementById('cosmosView');
+      const cosmosBackBtn = document.getElementById('cosmosBackBtn');
+      const enterCosmosBtn = document.getElementById('enterCosmosBtn');
+      const crestBtn = document.getElementById('crestBtn');
+      const portalDock = document.getElementById('portalDock');
+
+      let currentScene = 'earth'; // 'earth' | 'cosmos'
+      let isPageVisible = !document.hidden;
+
+      let startEarthLoop = () => {};
+      let stopEarthLoop = () => {};
+      let startCosmosLoop = () => {};
+      let stopCosmosLoop = () => {};
+      let spawnMeteor = () => {};
+
+      function setScene(next, pushHash) {
+        currentScene = next === 'cosmos' ? 'cosmos' : 'earth';
+        const inCosmos = currentScene === 'cosmos';
+
+        earthView.classList.toggle('is-hidden', inCosmos);
+        cosmosView.classList.toggle('is-active', inCosmos);
+        cosmosView.setAttribute('aria-hidden', inCosmos ? 'false' : 'true');
+
+        if (inCosmos) {
+          stopEarthLoop();
+          startCosmosLoop();
+          spawnMeteor();
+          setTimeout(spawnMeteor, 520);
+        } else {
+          stopCosmosLoop();
+          startEarthLoop();
+        }
+
+        if (pushHash) {
+          const hash = inCosmos ? '#cosmos' : '';
+          if (location.hash !== hash) {
+            history.pushState({ scene: currentScene }, '', hash || location.pathname);
+          }
+        }
+      }
+
+      enterCosmosBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setScene('cosmos', true);
+      });
+      enterCosmosBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+      crestBtn.addEventListener('click', () => {
+        spawnMeteor();
+        setTimeout(spawnMeteor, 260);
+      });
+
+      cosmosBackBtn.addEventListener('click', () => setScene('earth', true));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && currentScene === 'cosmos') setScene('earth', true);
+      });
+
+      window.addEventListener('popstate', () => {
+        const h = location.hash.replace('#', '');
+        setScene(h === 'cosmos' ? 'cosmos' : 'earth', false);
+      });
+
+      /* ============================================================
+         1. PHOTOREALISTIC ASTROPHOTO STARRY SKY ENGINE ("满天星空")
+            Turbulent Milky Way + Dark Dust Rifts + 3,500+ Unresolved
+            Galactic Stars + Optical PSF Sprites + Ionized Meteors
+            Strictly using the 6 Ice-Blue Starlight Hex Colors
+         ============================================================ */
+      (function initCosmosEngine() {
+        const cCanvas = document.getElementById('cosmosCanvas');
+        const ctx = cCanvas.getContext('2d');
+
+        // Exact 6 ice-blue starlight colors from palette
+        const STAR_COLORS = [
+          { hex: '#E8F6FF', r: 232, g: 246, b: 255 }, // 碎星白蓝
+          { hex: '#CBEBFF', r: 203, g: 235, b: 255 }, // 天狼冰蓝
+          { hex: '#AEEFFF', r: 174, g: 239, b: 255 }, // 星尘青蓝
+          { hex: '#B8E3FF', r: 184, g: 227, b: 255 }, // 银河微光
+          { hex: '#C7D8FF', r: 199, g: 216, b: 255 }, // 星云紫蓝
+          { hex: '#89C4FF', r: 137, g: 196, b: 255 }  // 流星尾蓝
+        ];
+
+        // Deterministic fast 2D value + ridged FBM noise for realistic Milky Way gas & dust rifts
+        function hash2(ix, iy) {
+          let n = (ix * 374761393 + iy * 668265263) | 0;
+          n = (n ^ (n >> 13)) * 1274126177;
+          return ((n ^ (n >> 16)) >>> 0) * 2.3283064365386963e-10;
+        }
+        function vnoise2(x, y) {
+          const ix = Math.floor(x), iy = Math.floor(y);
+          const fx = x - ix, fy = y - iy;
+          const ux = fx * fx * (3 - 2 * fx);
+          const uy = fy * fy * (3 - 2 * fy);
+          const a = hash2(ix, iy), b = hash2(ix + 1, iy);
+          const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+          return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+        }
+        function fbm2(x, y) {
+          return (
+            0.52 * vnoise2(x, y) +
+            0.26 * vnoise2(x * 2.07 + 13.1, y * 2.07 - 7.4) +
+            0.13 * vnoise2(x * 4.19 - 5.8, y * 4.19 + 11.2) +
+            0.09 * vnoise2(x * 8.43 + 3.3, y * 8.43 - 4.7)
+          );
+        }
+        function ridged2(x, y) {
+          const n1 = 1.0 - Math.abs(vnoise2(x, y) * 2.0 - 1.0);
+          const n2 = 1.0 - Math.abs(vnoise2(x * 2.13 + 4.7, y * 2.13 - 9.2) * 2.0 - 1.0);
+          const n3 = 1.0 - Math.abs(vnoise2(x * 4.41 - 2.3, y * 4.41 + 6.1) * 2.0 - 1.0);
+          return n1 * n1 * 0.56 + n2 * n2 * 0.29 + n3 * n3 * 0.15;
+        }
+
+        // Pre-baked optical PSF star sprites (Gaussian bright core + exponential lens halo)
+        const starSprites = STAR_COLORS.map((c) => {
+          const sz = 48;
+          const sc = document.createElement('canvas');
+          sc.width = sz;
+          sc.height = sz;
+          const sctx = sc.getContext('2d');
+          const half = sz * 0.5;
+
+          const halo = sctx.createRadialGradient(half, half, 0, half, half, half);
+          halo.addColorStop(0.00, 'rgba(255, 255, 255, 1)');
+          halo.addColorStop(0.11, `rgba(232, 246, 255, 0.94)`);
+          halo.addColorStop(0.24, `rgba(${c.r}, ${c.g}, ${c.b}, 0.50)`);
+          halo.addColorStop(0.52, `rgba(${c.r}, ${c.g}, ${c.b}, 0.12)`);
+          halo.addColorStop(1.00, `rgba(${c.r}, ${c.g}, ${c.b}, 0)`);
+          sctx.fillStyle = halo;
+          sctx.fillRect(0, 0, sz, sz);
+          return sc;
+        });
+
+        let cw = 0, ch = 0, dpr = 1;
+        let skyBackdrop = null; // High-res pre-rendered photorealistic Milky Way + 3,500 unresolved stars
+        let liveStars = [];
+        let meteors = [];
+        let ripples = [];
+        let cosmosRaf = 0;
+        let cosmosRunning = false;
+        let lastTime = performance.now();
+        let nextMeteorAt = 0;
+        let pointerX = 0, pointerY = 0;
+        let smoothPX = 0, smoothPY = 0;
+
+        function buildPhotorealisticSkyBackdrop() {
+          // Oversized slightly (+8% margin) so smooth parallax never reveals canvas edges
+          const bw = Math.ceil(cw * 1.08);
+          const bh = Math.ceil(ch * 1.08);
+
+          // Step 1: Compute turbulent Milky Way gas clouds + dark interstellar dust rifts at 480x300
+          const nw = 480;
+          const nh = Math.max(240, Math.round(nw * (bh / Math.max(bw, 1))));
+          const nebCanvas = document.createElement('canvas');
+          nebCanvas.width = nw;
+          nebCanvas.height = nh;
+          const nctx = nebCanvas.getContext('2d');
+          const img = nctx.createImageData(nw, nh);
+          const d = img.data;
+
+          // Diagonal galactic plane angle (~-32° sweeping lower-left to upper-right)
+          const cosA = Math.cos(0.56), sinA = Math.sin(0.56);
+
+          for (let y = 0; y < nh; y++) {
+            const ny = (y / nh) - 0.5;
+            for (let x = 0; x < nw; x++) {
+              const nx = (x / nw) - 0.5;
+              const gx = nx * cosA - ny * sinA; // Along galactic plane
+              const gy = nx * sinA + ny * cosA; // Distance from galactic equator
+
+              // Domain-warped turbulent gas density
+              const warpX = fbm2(gx * 3.4 + 2.1, gy * 3.4 - 1.3) - 0.5;
+              const warpY = fbm2(gx * 3.4 - 4.2, gy * 3.4 + 3.7) - 0.5;
+              const bandDist = gy + warpY * 0.16;
+
+              // Broad galactic halo + dense inner Milky Way band
+              const coreBand = Math.exp(-(bandDist * bandDist) * 26.0);
+              const outerHalo = Math.exp(-(bandDist * bandDist) * 6.8);
+              const cloudTex = fbm2(gx * 6.2 + warpX * 1.5, gy * 6.2 + warpY * 1.5);
+              const fineFil = fbm2(gx * 14.0 - 1.8, gy * 14.0 + 4.3);
+
+              // Galactic bulge brighter toward upper-right & lower-left star clouds
+              const bulge = 0.72 + 0.48 * Math.exp(-((gx - 0.28) * (gx - 0.28)) * 5.0)
+                                 + 0.34 * Math.exp(-((gx + 0.30) * (gx + 0.30)) * 6.0);
+
+              // Authentic Dark Interstellar Dust Rift ("Great Rift") carving through the band!
+              const riftSignal = ridged2(gx * 5.2 + warpX * 1.1 + 7.2, bandDist * 11.5 + 2.4);
+              const riftMask = Math.exp(-(bandDist * bandDist) * 68.0) * Math.max(0, (riftSignal - 0.42) * 1.48);
+              const dustAbsorb = Math.max(0.18, 1.0 - riftMask);
+
+              const mwBright = coreBand * (0.34 + cloudTex * 0.85 + fineFil * 0.28) * bulge * dustAbsorb;
+              const nebMist = outerHalo * Math.max(0, cloudTex - 0.26) * 0.55;
+              const cyanKnots = coreBand * Math.max(0, fineFil - 0.54) * 1.35 * dustAbsorb;
+
+              // Deep cosmic night sky base (#01040c -> #050e22)
+              const radialDark = 1.0 - Math.min(1.0, (nx * nx + ny * ny) * 1.35);
+              let r = 2.0 + radialDark * 3.5;
+              let g = 5.5 + radialDark * 8.5;
+              let b = 15.0 + radialDark * 19.0;
+
+              // Composite exact 图二 palette tints:
+              // Milky Way core (#B8E3FF / #CBEBFF)
+              r += mwBright * 48;
+              g += mwBright * 70;
+              b += mwBright * 102;
+              // Outer dreamy nebula lavender-blue (#C7D8FF)
+              r += nebMist * 34;
+              g += nebMist * 40;
+              b += nebMist * 68;
+              // Luminous cyan stardust pockets (#AEEFFF)
+              r += cyanKnots * 36;
+              g += cyanKnots * 66;
+              b += cyanKnots * 78;
+
+              const p = (y * nw + x) * 4;
+              d[p]     = r > 255 ? 255 : r | 0;
+              d[p + 1] = g > 255 ? 255 : g | 0;
+              d[p + 2] = b > 255 ? 255 : b | 0;
+              d[p + 3] = 255;
+            }
+          }
+          nctx.putImageData(img, 0, 0);
+
+          // Step 2: Upscale smoothly onto full-res backdrop & scatter 3,500+ unresolved real pinpoint stars!
+          const full = document.createElement('canvas');
+          full.width = Math.floor(bw * dpr);
+          full.height = Math.floor(bh * dpr);
+          const fctx = full.getContext('2d');
+          fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fctx.imageSmoothingEnabled = true;
+          fctx.imageSmoothingQuality = 'high';
+          fctx.drawImage(nebCanvas, 0, 0, bw, bh);
+
+          // Seeded RNG for crisp astronomical star field
+          let rng = 90210;
+          function rand() {
+            rng = (rng * 1664525 + 1013904223) >>> 0;
+            return rng * 2.3283064365386963e-10;
+          }
+
+          // 3,400 faint unresolved Milky Way & deep-field pinpoint stars (clustered along galactic plane!)
+          const dustCount = Math.min(3800, Math.max(1800, Math.floor((bw * bh) / 360)));
+          for (let i = 0; i < dustCount; i++) {
+            let x, y;
+            if (rand() < 0.64) {
+              // Box-Muller Gaussian along diagonal Milky Way plane
+              const u1 = Math.max(1e-5, rand()), u2 = rand();
+              const gSpread = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * 0.14;
+              const along = (rand() - 0.5) * 1.45;
+              const gx = along;
+              const gy = gSpread;
+              x = (gx * cosA + gy * sinA + 0.5) * bw;
+              y = (-gx * sinA + gy * cosA + 0.5) * bh;
+              if (x < 0 || x >= bw || y < 0 || y >= bh) continue;
+            } else {
+              x = rand() * bw;
+              y = rand() * bh;
+            }
+
+            // Attenuate slightly inside dark dust rifts so rifts look genuinely 3D & opaque
+            const nx = x / bw - 0.5, ny = y / bh - 0.5;
+            const gy = nx * sinA + ny * cosA;
+            const gx = nx * cosA - ny * sinA;
+            const rift = Math.exp(-(gy * gy) * 72.0) * ridged2(gx * 5.2 + 7.2, gy * 11.5 + 2.4);
+            if (rift > 0.62 && rand() < 0.65) continue;
+
+            const mag = Math.pow(rand(), 3.2); // Realistic power-law: many dim, few brighter
+            const rad = 0.32 + mag * 0.85;
+            const alpha = 0.14 + mag * 0.68;
+            const colPick = rand();
+            const hex = colPick > 0.72 ? '#E8F6FF' : (colPick > 0.45 ? '#CBEBFF' : (colPick > 0.22 ? '#B8E3FF' : '#C7D8FF'));
+
+            fctx.globalAlpha = alpha;
+            fctx.fillStyle = hex;
+            fctx.fillRect(x, y, rad, rad);
+          }
+
+          // 3 delicate Pleiades-like open star clusters embedded in faint #89C4FF reflection mist
+          const clusters = [
+            { x: bw * 0.18, y: bh * 0.26, n: 18, rad: 34 },
+            { x: bw * 0.80, y: bh * 0.24, n: 22, rad: 42 },
+            { x: bw * 0.24, y: bh * 0.78, n: 16, rad: 32 }
+          ];
+          for (let c = 0; c < clusters.length; c++) {
+            const cl = clusters[c];
+            const mist = fctx.createRadialGradient(cl.x, cl.y, 0, cl.x, cl.y, cl.rad * 1.5);
+            mist.addColorStop(0, 'rgba(137, 196, 255, 0.11)');
+            mist.addColorStop(0.5, 'rgba(174, 239, 255, 0.04)');
+            mist.addColorStop(1, 'rgba(137, 196, 255, 0)');
+            fctx.globalAlpha = 1;
+            fctx.fillStyle = mist;
+            fctx.beginPath();
+            fctx.arc(cl.x, cl.y, cl.rad * 1.5, 0, Math.PI * 2);
+            fctx.fill();
+
+            for (let k = 0; k < cl.n; k++) {
+              const ang = rand() * Math.PI * 2;
+              const dist = Math.pow(rand(), 0.75) * cl.rad;
+              const sx = cl.x + Math.cos(ang) * dist;
+              const sy = cl.y + Math.sin(ang) * dist;
+              const sSz = 3.5 + rand() * 7.5;
+              fctx.globalAlpha = 0.55 + rand() * 0.42;
+              fctx.drawImage(starSprites[k % 3], sx - sSz * 0.5, sy - sSz * 0.5, sSz, sSz);
+            }
+          }
+
+          fctx.globalAlpha = 1;
+          skyBackdrop = { canvas: full, w: bw, h: bh };
+        }
+
+        function seedLiveStars() {
+          const area = cw * ch;
+          const count = Math.max(260, Math.min(520, Math.floor(area / 2800)));
+          liveStars = [];
+
+          for (let i = 0; i < count; i++) {
+            const tier = Math.random();
+            let spriteIdx, size, baseAlpha, spike = 0, depth;
+
+            if (tier > 0.972) {
+              // Sirius / Vega class hero stars (mag 0-1) with delicate optical diffraction spikes
+              spriteIdx = Math.random() > 0.3 ? 0 : 2; // #E8F6FF or #AEEFFF
+              size = 18 + Math.random() * 14;
+              baseAlpha = 0.86 + Math.random() * 0.14;
+              spike = 11 + Math.random() * 11;
+              depth = 0.78 + Math.random() * 0.28;
+            } else if (tier > 0.87) {
+              // Crisp bright stars (mag 1-2)
+              spriteIdx = Math.random() > 0.5 ? 1 : (Math.random() > 0.5 ? 2 : 5); // #CBEBFF / #AEEFFF / #89C4FF
+              size = 10 + Math.random() * 7;
+              baseAlpha = 0.68 + Math.random() * 0.28;
+              depth = 0.55 + Math.random() * 0.35;
+            } else if (tier > 0.52) {
+              // Mid-field stars (mag 3)
+              spriteIdx = Math.random() > 0.5 ? 3 : 4; // #B8E3FF / #C7D8FF
+              size = 5.5 + Math.random() * 4.5;
+              baseAlpha = 0.42 + Math.random() * 0.38;
+              depth = 0.35 + Math.random() * 0.35;
+            } else {
+              // Fine twinkling foreground pinpoints (mag 4)
+              spriteIdx = Math.floor(Math.random() * STAR_COLORS.length);
+              size = 3.2 + Math.random() * 2.8;
+              baseAlpha = 0.24 + Math.random() * 0.34;
+              depth = 0.18 + Math.random() * 0.30;
+            }
+
+            liveStars.push({
+              x: Math.random() * cw,
+              y: Math.random() * ch,
+              size,
+              spriteIdx,
+              alpha: baseAlpha,
+              spike,
+              depth,
+              phase: Math.random() * Math.PI * 2,
+              phase2: Math.random() * Math.PI * 2,
+              speed: 0.9 + Math.random() * 2.6
+            });
+          }
+        }
+
+        function resizeCosmos() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cw = window.innerWidth;
+          ch = window.innerHeight;
+          cCanvas.width = Math.floor(cw * dpr);
+          cCanvas.height = Math.floor(ch * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          buildPhotorealisticSkyBackdrop();
+          seedLiveStars();
+        }
+
+        spawnMeteor = function (originX, originY) {
+          if (!cw || !ch) return;
+          const startX = typeof originX === 'number' ? originX : (cw * (0.22 + Math.random() * 0.72));
+          const startY = typeof originY === 'number' ? originY : (ch * (0.03 + Math.random() * 0.36));
+          const angle = Math.PI * (0.71 + Math.random() * 0.13);
+          const speed = 640 + Math.random() * 420;
+          meteors.push({
+            x: startX,
+            y: startY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            len: 115 + Math.random() * 110,
+            width: 1.4 + Math.random() * 1.1,
+            life: 0,
+            maxLife: 0.58 + Math.random() * 0.42
+          });
+        };
+
+        window.addEventListener('resize', () => {
+          if (cw !== window.innerWidth || ch !== window.innerHeight) resizeCosmos();
+        });
+
+        cosmosView.addEventListener('pointermove', (e) => {
+          if (currentScene === 'earth') return;
+          pointerX = (e.clientX / Math.max(cw, 1) - 0.5) * 2;
+          pointerY = (e.clientY / Math.max(ch, 1) - 0.5) * 2;
+        });
+
+        // Clicking empty starry sky spawns a realistic ionized meteor & stardust ripple
+        cosmosView.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button, a')) return;
+          spawnMeteor(e.clientX + 64, e.clientY - 46);
+          ripples.push({ x: e.clientX, y: e.clientY, r: 3, maxR: 68, life: 0 });
+        });
+
+        function drawCosmos(now) {
+          if (!cosmosRunning || !isPageVisible) return;
+          const dtSec = Math.min(Math.max((now - lastTime) * 0.001, 0.004), 0.05);
+          lastTime = now;
+          const t = now * 0.001;
+
+          // Gentle organic sidereal sway + pointer parallax
+          const autoDriftX = Math.sin(t * 0.08) * 0.14;
+          const autoDriftY = Math.cos(t * 0.06) * 0.10;
+          smoothPX += (pointerX + autoDriftX - smoothPX) * Math.min(1, dtSec * 2.8);
+          smoothPY += (pointerY + autoDriftY - smoothPY) * Math.min(1, dtSec * 2.8);
+
+          // 1. Draw pre-rendered photorealistic Milky Way + dark dust rifts + 3,500+ faint stars
+          if (skyBackdrop) {
+            const ox = (cw - skyBackdrop.w) * 0.5 - smoothPX * 14;
+            const oy = (ch - skyBackdrop.h) * 0.5 - smoothPY * 10;
+            ctx.drawImage(skyBackdrop.canvas, ox, oy, skyBackdrop.w, skyBackdrop.h);
+          } else {
+            ctx.fillStyle = '#02050d';
+            ctx.fillRect(0, 0, cw, ch);
+          }
+
+          // 2. Draw live optically-bloomed foreground stars with realistic atmospheric scintillation
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < liveStars.length; i++) {
+            const s = liveStars[i];
+            // Dual-frequency subtle scintillation mimics real atmospheric seeing
+            const scint = 0.72 + 0.19 * Math.sin(t * s.speed + s.phase)
+                               + 0.09 * Math.sin(t * s.speed * 2.37 + s.phase2);
+            const sx = (s.x - smoothPX * 22 * s.depth + cw) % cw;
+            const sy = (s.y - smoothPY * 15 * s.depth + ch) % ch;
+            const a = Math.min(1, s.alpha * scint);
+            const drawSz = s.size * (0.94 + scint * 0.08);
+
+            ctx.globalAlpha = a;
+            ctx.drawImage(starSprites[s.spriteIdx], sx - drawSz * 0.5, sy - drawSz * 0.5, drawSz, drawSz);
+
+            if (s.spike > 0) {
+              // Razor-thin optical diffraction spikes (horizontal + vertical + faint 45° micro-rays)
+              const r1 = s.spike * (0.88 + scint * 0.22);
+              const gx = ctx.createLinearGradient(sx - r1, sy, sx + r1, sy);
+              gx.addColorStop(0, 'rgba(137, 196, 255, 0)');
+              gx.addColorStop(0.42, 'rgba(174, 239, 255, 0.45)');
+              gx.addColorStop(0.50, 'rgba(232, 246, 255, 0.92)');
+              gx.addColorStop(0.58, 'rgba(174, 239, 255, 0.45)');
+              gx.addColorStop(1, 'rgba(137, 196, 255, 0)');
+              ctx.strokeStyle = gx;
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.moveTo(sx - r1, sy);
+              ctx.lineTo(sx + r1, sy);
+              ctx.stroke();
+
+              const gy = ctx.createLinearGradient(sx, sy - r1, sx, sy + r1);
+              gy.addColorStop(0, 'rgba(137, 196, 255, 0)');
+              gy.addColorStop(0.42, 'rgba(174, 239, 255, 0.45)');
+              gy.addColorStop(0.50, 'rgba(232, 246, 255, 0.92)');
+              gy.addColorStop(0.58, 'rgba(174, 239, 255, 0.45)');
+              gy.addColorStop(1, 'rgba(137, 196, 255, 0)');
+              ctx.strokeStyle = gy;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy - r1);
+              ctx.lineTo(sx, sy + r1);
+              ctx.stroke();
+            }
+          }
+
+          // 3. Realistic Ionized Shooting Stars (#E8F6FF core -> #AEEFFF -> #89C4FF -> #C7D8FF)
+          if (now > nextMeteorAt) {
+            spawnMeteor();
+            nextMeteorAt = now + 2400 + Math.random() * 3600;
+          }
+
+          for (let i = meteors.length - 1; i >= 0; i--) {
+            const m = meteors[i];
+            m.life += dtSec;
+            // Subtle atmospheric drag
+            const drag = Math.pow(0.86, dtSec);
+            m.vx *= drag;
+            m.vy *= drag;
+            m.x += m.vx * dtSec;
+            m.y += m.vy * dtSec;
+            const p = m.life / m.maxLife;
+            if (p >= 1) {
+              meteors.splice(i, 1);
+              continue;
+            }
+
+            // Realistic fast bright flare-up + graceful fade-out
+            const fade = Math.pow(Math.sin(p * Math.PI), 0.72) * (1.0 + 0.35 * Math.exp(-Math.pow((p - 0.58) * 6, 2)));
+            const spd = Math.hypot(m.vx, m.vy);
+            const curLen = m.len * (0.55 + 0.55 * Math.sin(p * Math.PI));
+            const tx = m.x - (m.vx / spd) * curLen;
+            const ty = m.y - (m.vy / spd) * curLen;
+
+            // Soft wide ionized glow aura (#89C4FF)
+            const glowGrad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+            glowGrad.addColorStop(0, `rgba(174, 239, 255, ${(0.42 * fade).toFixed(3)})`);
+            glowGrad.addColorStop(0.45, `rgba(137, 196, 255, ${(0.18 * fade).toFixed(3)})`);
+            glowGrad.addColorStop(1, 'rgba(199, 216, 255, 0)');
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = glowGrad;
+            ctx.lineWidth = m.width * 3.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+
+            // Razor-sharp incandescent streak (#E8F6FF -> #89C4FF)
+            const coreGrad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+            coreGrad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(1, 0.98 * fade).toFixed(3)})`);
+            coreGrad.addColorStop(0.18, `rgba(232, 246, 255, ${(0.88 * fade).toFixed(3)})`);
+            coreGrad.addColorStop(0.55, `rgba(137, 196, 255, ${(0.36 * fade).toFixed(3)})`);
+            coreGrad.addColorStop(1, 'rgba(137, 196, 255, 0)');
+            ctx.strokeStyle = coreGrad;
+            ctx.lineWidth = m.width;
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+
+            // Glowing meteoroid head using pre-baked PSF sprite
+            const headSz = 16 * Math.min(1.2, fade);
+            ctx.globalAlpha = Math.min(1, fade);
+            ctx.drawImage(starSprites[0], m.x - headSz * 0.5, m.y - headSz * 0.5, headSz, headSz);
+          }
+
+          // 4. Stardust tap ripples
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.life += dtSec * 1.45;
+            if (rp.life >= 1) {
+              ripples.splice(i, 1);
+              continue;
+            }
+            const r = rp.r + (rp.maxR - rp.r) * (1 - Math.pow(1 - rp.life, 2.2));
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = `rgba(174, 239, 255, ${((1 - rp.life) * 0.42).toFixed(3)})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          cosmosRaf = requestAnimationFrame(drawCosmos);
+        }
+
+        startCosmosLoop = function () {
+          if (!cw || !ch) resizeCosmos();
+          if (cosmosRunning) return;
+          cosmosRunning = true;
+          lastTime = performance.now();
+          nextMeteorAt = lastTime + 1200;
+          cosmosRaf = requestAnimationFrame(drawCosmos);
+        };
+
+        stopCosmosLoop = function () {
+          cosmosRunning = false;
+          if (cosmosRaf) {
+            cancelAnimationFrame(cosmosRaf);
+            cosmosRaf = 0;
+          }
+        };
+      })();
+
+      /* ============================================================
+         2. 3D NASA 4K EARTH ENGINE (View 1)
+         ============================================================ */
       const canvas = document.getElementById('globe');
       const hintEl = document.getElementById('hint');
       const titleWrap = document.getElementById('titleWrap');
       const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
       if (hintEl && isTouchDevice) {
-        hintEl.textContent = '单指旋转 · 双指缩放 · 双击放大';
+        hintEl.textContent = '单指旋转 · 双指缩放 · 点击 yinsangc 进入星空';
       }
+
       const gl = canvas.getContext('webgl', {
         antialias: true,
         alpha: false,
@@ -241,7 +1467,7 @@
           canvas.height = window.innerHeight * dpr;
           ctx.scale(dpr, dpr);
           const w = window.innerWidth, h = window.innerHeight;
-          const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
+          const cx = w / 2, cy = h * 0.46, r = Math.min(w, h) * 0.32;
           ctx.fillStyle = '#02050d';
           ctx.fillRect(0, 0, w, h);
           const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.28, r * 0.1, cx, cy, r);
@@ -255,1051 +1481,912 @@
         }
         drawFallback();
         window.addEventListener('resize', drawFallback);
-        return;
-      }
-
-      /* ============================================================
-         1. WebGL Shaders: NASA 4K Blue Marble + SRTM 3D Relief +
-            Ocean Bathymetry + Black Marble Night + 2K Clouds + Halo
-         ============================================================ */
-      function compileShader(type, src) {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-          console.error(gl.getShaderInfoLog(sh));
-          return null;
-        }
-        return sh;
-      }
-
-      function createProgram(vsSrc, fsSrc) {
-        const p = gl.createProgram();
-        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
-        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
-        gl.linkProgram(p);
-        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-          console.error(gl.getProgramInfoLog(p));
-          return null;
-        }
-        return p;
-      }
-
-      // --- Pass 1: Deep Space Starfield & Subtle Milky Way ---
-      const starVS = `
-        attribute vec2 aPos;
-        varying vec2 vUv;
-        void main() {
-          vUv = aPos * 0.5 + 0.5;
-          gl_Position = vec4(aPos, 0.999, 1.0);
-        }
-      `;
-      const starFS = `
-        precision highp float;
-        varying vec2 vUv;
-        uniform vec2 uRes;
-        uniform float uTime;
-        uniform vec2 uRot;
-
-        float hash21(vec2 p) {
-          p = fract(p * vec2(234.34, 435.345));
-          p += dot(p, p + 34.23);
-          return fract(p.x * p.y);
-        }
-
-        float vnoise2(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          float a = hash21(i);
-          float b = hash21(i + vec2(1.0, 0.0));
-          float c = hash21(i + vec2(0.0, 1.0));
-          float d = hash21(i + vec2(1.0, 1.0));
-          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-        }
-
-        float starLayer(vec2 uv, float scale, float density, float timeScale) {
-          vec2 gv = fract(uv * scale) - 0.5;
-          vec2 id = floor(uv * scale);
-          float h = hash21(id);
-          if (h < density) return 0.0;
-          vec2 off = vec2(hash21(id + 13.7), hash21(id + 71.3)) - 0.5;
-          float d = length(gv - off * 0.74);
-          float size = mix(0.010, 0.034, fract(h * 91.7));
-          float twinkle = 0.74 + 0.26 * sin(uTime * timeScale + h * 62.83);
-          float core = smoothstep(size, 0.0, d);
-          float glow = exp(-d * 20.0) * 0.22;
-          return (core + glow) * twinkle * smoothstep(density, 1.0, h);
-        }
-
-        void main() {
-          vec2 aspect = vec2(uRes.x / max(uRes.y, 1.0), 1.0);
-          vec2 p = (vUv - 0.5) * aspect;
-
-          float radial = length(p);
-          vec3 col = mix(vec3(0.008, 0.020, 0.052), vec3(0.002, 0.005, 0.014), smoothstep(0.0, 0.96, radial));
-
-          // Subtle diagonal Milky Way band
-          vec2 mwCoord = vec2(p.x * 0.84 + p.y * 0.54, -p.x * 0.54 + p.y * 0.84);
-          float band = exp(-mwCoord.y * mwCoord.y * 12.0);
-          float dust = vnoise2(mwCoord * 5.0 + vec2(uRot.x * 0.10, 1.2)) * 0.65
-                     + vnoise2(mwCoord * 11.0 - vec2(0.0, uRot.y * 0.10)) * 0.35;
-          col += vec3(0.10, 0.19, 0.38) * band * dust * 0.13;
-
-          vec2 drift1 = p + vec2(uRot.x * 0.045, uRot.y * 0.032);
-          vec2 drift2 = p + vec2(uRot.x * 0.090, uRot.y * 0.065);
-          vec2 drift3 = p + vec2(uRot.x * 0.022, uRot.y * 0.018);
-
-          float s1 = starLayer(drift1 + 1.3, 54.0, 0.916, 1.2);
-          float s2 = starLayer(drift2 + 7.9, 102.0, 0.932, 1.7);
-          float s3 = starLayer(drift3 + 21.4, 28.0, 0.969, 0.85);
-          float s4 = starLayer(drift2 + 41.2, 156.0, 0.946, 2.2);
-
-          col += vec3(0.84, 0.92, 1.00) * s1 * 0.95;
-          col += vec3(0.74, 0.86, 1.00) * s2 * 0.62;
-          col += vec3(1.00, 0.93, 0.82) * s3 * 1.15;
-          col += vec3(0.80, 0.88, 1.00) * s4 * 0.40;
-
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `;
-
-      // --- Pass 2: NASA 4K Photorealistic Earth with True SRTM 3D Mountain Displacement ---
-      const earthVS = `
-        attribute vec3 aPos;
-        attribute vec3 aNormal;
-        attribute vec2 aUv;
-        attribute float aElev;
-
-        uniform mat4 uProj;
-        uniform mat4 uView;
-        uniform mat4 uModel;
-
-        varying vec3 vWorldNormal;
-        varying vec3 vWorldPos;
-        varying vec2 vUv;
-        varying float vElev;
-
-        void main() {
-          // Real NASA SRTM physical 3D mountain relief along outward normal
-          vec3 displaced = aPos + aNormal * (aElev * 0.022);
-          vUv = aUv;
-          vElev = aElev;
-          vec4 wp = uModel * vec4(displaced, 1.0);
-          vWorldPos = wp.xyz;
-          vWorldNormal = normalize(mat3(uModel) * aNormal);
-          gl_Position = uProj * uView * wp;
-        }
-      `;
-
-      const earthFS = `
-        precision highp float;
-
-        varying vec3 vWorldNormal;
-        varying vec3 vWorldPos;
-        varying vec2 vUv;
-        varying float vElev;
-
-        uniform sampler2D uDayTex;
-        uniform sampler2D uNightTex;
-        uniform sampler2D uTopoTex;
-        uniform sampler2D uWaterTex;
-        uniform sampler2D uCloudTex;
-        uniform vec3 uSunDir;
-        uniform vec3 uCamPos;
-        uniform float uCloudShift;
-        uniform float uReveal;
-
-        void main() {
-          vec3 dayRgb = texture2D(uDayTex, vUv).rgb;
-          vec3 nightRgb = texture2D(uNightTex, vUv).rgb;
-          float topo = texture2D(uTopoTex, vUv).r;
-          float waterMask = smoothstep(0.18, 0.72, texture2D(uWaterTex, vUv).r);
-          float landMask = 1.0 - waterMask;
-
-          vec3 N = normalize(vWorldNormal);
-          vec3 V = normalize(uCamPos - vWorldPos);
-          vec3 L = normalize(uSunDir);
-
-          // 3x3 Sobel normal mapping directly on NASA 2048x1024 SRTM elevation data
-          vec2 t = vec2(1.0 / 2048.0, 1.0 / 1024.0);
-          float hTL = texture2D(uTopoTex, vUv + vec2(-t.x, -t.y)).r;
-          float hT  = texture2D(uTopoTex, vUv + vec2( 0.0, -t.y)).r;
-          float hTR = texture2D(uTopoTex, vUv + vec2( t.x, -t.y)).r;
-          float hL  = texture2D(uTopoTex, vUv + vec2(-t.x,  0.0)).r;
-          float hR  = texture2D(uTopoTex, vUv + vec2( t.x,  0.0)).r;
-          float hBL = texture2D(uTopoTex, vUv + vec2(-t.x,  t.y)).r;
-          float hB  = texture2D(uTopoTex, vUv + vec2( 0.0,  t.y)).r;
-          float hBR = texture2D(uTopoTex, vUv + vec2( t.x,  t.y)).r;
-
-          float gxLand = (hTR + 2.0 * hR + hBR) - (hTL + 2.0 * hL + hBL);
-          float gyLand = (hBL + 2.0 * hB + hBR) - (hTL + 2.0 * hT + hTR);
-
-          // Also extract subtle seafloor bathymetry gradient from NASA Blue Marble ocean color!
-          vec2 tSea = vec2(1.0 / 2048.0, 1.0 / 1024.0);
-          float bR = texture2D(uDayTex, vUv + vec2( tSea.x, 0.0)).b;
-          float bL = texture2D(uDayTex, vUv + vec2(-tSea.x, 0.0)).b;
-          float bD = texture2D(uDayTex, vUv + vec2(0.0,  tSea.y)).b;
-          float bU = texture2D(uDayTex, vUv + vec2(0.0, -tSea.y)).b;
-          float gxSea = (bR - bL) * 2.0;
-          float gySea = (bD - bU) * 2.0;
-
-          vec3 T = normalize(cross(vec3(0.0, 1.0, 0.0001), N));
-          vec3 B = cross(N, T);
-
-          // Crisp sculpted mountain normals on land + subtle seabed ridge shading in oceans
-          float landStrength = 7.2;
-          float seaStrength = 1.6;
-          float dx = mix(gxLand * landStrength, gxSea * seaStrength, waterMask);
-          float dy = mix(gyLand * landStrength, gySea * seaStrength, waterMask);
-          vec3 reliefN = normalize(N - T * dx - B * dy);
-
-          // Micro canyon ambient occlusion from elevation neighborhood
-          float avgH = (hT + hB + hL + hR) * 0.25;
-          float cavity = clamp((avgH - topo) * 8.0, 0.0, 0.34);
-          float ao = 1.0 - cavity * landMask;
-
-          // Enrich NASA Blue Marble colors slightly: deeper oceans, vibrant shallow turquoise shelves, vivid terrain
-          vec3 oceanCol = dayRgb;
-          float shallowSignal = smoothstep(0.24, 0.62, dayRgb.b + dayRgb.g * 0.45);
-          oceanCol = mix(
-            oceanCol * vec3(0.76, 0.88, 1.08),
-            oceanCol * vec3(0.82, 1.18, 1.24) + vec3(0.0, 0.045, 0.065),
-            shallowSignal
-          );
-          vec3 landCol = pow(max(dayRgb, vec3(0.0)), vec3(0.95)) * vec3(1.08, 1.07, 1.03);
-          vec3 albedo = mix(landCol, oceanCol, waterMask);
-
-          float ndotl = dot(N, L);
-          float reliefDiff = max(dot(reliefN, L), 0.0);
-          float diffuse = mix(reliefDiff, max(ndotl, 0.0) * 0.55 + reliefDiff * 0.45, waterMask * 0.72);
-          float dayFactor = smoothstep(-0.14, 0.22, ndotl);
-
-          // Cast realistic soft shadows from the elevated NASA 2K cloud shell onto Earth surface
-          vec2 shadowUv = vec2(fract(vUv.x - uCloudShift + 0.0024), clamp(vUv.y - 0.0010, 0.0, 1.0));
-          float cloudShadow = 1.0 - smoothstep(0.18, 0.82, texture2D(uCloudTex, shadowUv).r) * 0.42;
-
-          vec3 sunCol = vec3(1.06, 1.03, 0.98);
-          vec3 dayLit = albedo * (0.065 + diffuse * 1.26 * ao * cloudShadow) * sunCol;
-
-          // Realistic dual-lobe Blinn-Phong solar specular reflection strictly on oceans, lakes & rivers
-          vec3 H = normalize(L + V);
-          float ndoth = max(dot(N, H), 0.0);
-          float oceanSpec = (pow(ndoth, 80.0) * 0.75 + pow(ndoth, 18.0) * 0.14)
-                          * waterMask * smoothstep(0.0, 0.32, ndotl) * cloudShadow;
-          dayLit += vec3(0.80, 0.92, 1.00) * oceanSpec;
-
-          // Night side: real NASA 4K Black Marble city lights (warm golden glow emerging in darkness)
-          float nightFactor = smoothstep(0.12, -0.24, ndotl);
-          float cityLuma = max(nightRgb.r - nightRgb.b * 0.75, 0.0);
-          vec3 warmCities = vec3(1.0, 0.72, 0.34) * pow(cityLuma, 0.78) * 2.55;
-          vec3 nightBase = nightRgb * vec3(0.28, 0.38, 0.58) + albedo * vec3(0.012, 0.024, 0.055);
-          vec3 nightLit = nightBase + warmCities * nightFactor;
-
-          vec3 surfaceCol = mix(nightLit, dayLit, dayFactor);
-
-          // Warm golden-coral sunset scattering along terminator (illuminates high Himalayan/Andean peaks)
-          float twilight = exp(-pow((ndotl + 0.015) * 6.0, 2.0));
-          surfaceCol += vec3(0.62, 0.26, 0.10) * twilight * (0.14 + topo * 0.24);
-
-          // Rayleigh atmospheric Fresnel glow hugging the horizon
-          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.15);
-          float sunRim = smoothstep(-0.35, 0.68, ndotl);
-          vec3 atmoCol = mix(vec3(0.08, 0.28, 0.74), vec3(0.32, 0.74, 1.00), sunRim);
-          surfaceCol += atmoCol * fresnel * (0.24 + 0.80 * sunRim);
-
-          // Filmic tone mapping
-          surfaceCol = surfaceCol / (surfaceCol + vec3(0.86)) * 1.56;
-
-          gl_FragColor = vec4(surfaceCol * uReveal, 1.0);
-        }
-      `;
-
-      // --- Pass 3: Dedicated Elevated NASA 2K Satellite Cloud Shell (r = 1.024) ---
-      const cloudVS = `
-        attribute vec3 aPos;
-        attribute vec3 aNormal;
-        attribute vec2 aUv;
-        uniform mat4 uProj;
-        uniform mat4 uView;
-        uniform mat4 uModel;
-        varying vec3 vWorldNormal;
-        varying vec3 vWorldPos;
-        varying vec2 vUv;
-        void main() {
-          vUv = aUv;
-          vec4 wp = uModel * vec4(aPos * 1.024, 1.0);
-          vWorldPos = wp.xyz;
-          vWorldNormal = normalize(mat3(uModel) * aNormal);
-          gl_Position = uProj * uView * wp;
-        }
-      `;
-
-      const cloudFS = `
-        precision highp float;
-        varying vec3 vWorldNormal;
-        varying vec3 vWorldPos;
-        varying vec2 vUv;
-        uniform sampler2D uCloudTex;
-        uniform vec3 uSunDir;
-        uniform vec3 uCamPos;
-        uniform float uCloudShift;
-        uniform float uReveal;
-
-        void main() {
-          vec2 cuv = vec2(fract(vUv.x - uCloudShift), vUv.y);
-          float raw = texture2D(uCloudTex, cuv).r;
-          // Refined cloud threshold so NASA cyclones look crisp without hiding mountains & bathymetry
-          float c = smoothstep(0.14, 0.90, raw);
-          if (c < 0.01) discard;
-
-          vec3 N = normalize(vWorldNormal);
-          vec3 V = normalize(uCamPos - vWorldPos);
-          vec3 L = normalize(uSunDir);
-          float ndotl = dot(N, L);
-
-          float dayMix = smoothstep(-0.20, 0.22, ndotl);
-          float twilight = exp(-pow((ndotl + 0.02) * 5.2, 2.0));
-          vec3 dayCloud = vec3(0.98, 0.99, 1.0) * (0.18 + max(ndotl, 0.0) * 0.98);
-          dayCloud += vec3(0.94, 0.48, 0.24) * twilight * 0.34;
-          vec3 nightCloud = vec3(0.022, 0.044, 0.090);
-          vec3 col = mix(nightCloud, dayCloud, dayMix);
-
-          float limb = pow(1.0 - max(dot(N, V), 0.0), 2.8);
-          col = mix(col, vec3(0.46, 0.78, 1.0), limb * 0.30 * dayMix);
-
-          float alpha = c * 0.58 * (0.42 + 0.58 * dayMix) * uReveal;
-          gl_FragColor = vec4(col, alpha);
-        }
-      `;
-
-      // --- Pass 4: Outer Atmospheric Halo (Back-face r = 1.185) ---
-      const atmoVS = `
-        attribute vec3 aPos;
-        attribute vec3 aNormal;
-        uniform mat4 uProj;
-        uniform mat4 uView;
-        uniform mat4 uModel;
-        varying vec3 vWorldNormal;
-        varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = uModel * vec4(aPos * 1.185, 1.0);
-          vWorldPos = wp.xyz;
-          vWorldNormal = normalize(mat3(uModel) * aNormal);
-          gl_Position = uProj * uView * wp;
-        }
-      `;
-      const atmoFS = `
-        precision highp float;
-        varying vec3 vWorldNormal;
-        varying vec3 vWorldPos;
-        uniform vec3 uCamPos;
-        uniform vec3 uSunDir;
-        uniform float uReveal;
-        void main() {
-          vec3 N = normalize(vWorldNormal);
-          vec3 V = normalize(uCamPos - vWorldPos);
-          vec3 L = normalize(uSunDir);
-
-          float rim = clamp(dot(-N, V) / 0.54, 0.0, 1.0);
-          float glow = pow(rim, 3.0) * 1.18;
-          vec3 radial = normalize(vWorldPos);
-          float sunSide = 0.22 + 0.78 * smoothstep(-0.35, 0.72, dot(radial, L));
-          vec3 col = mix(vec3(0.12, 0.42, 0.96), vec3(0.38, 0.82, 1.00), sunSide);
-          gl_FragColor = vec4(col * glow * sunSide * uReveal, glow * sunSide * 0.92 * uReveal);
-        }
-      `;
-
-      const starProg = createProgram(starVS, starFS);
-      const earthProg = createProgram(earthVS, earthFS);
-      const cloudProg = createProgram(cloudVS, cloudFS);
-      const atmoProg = createProgram(atmoVS, atmoFS);
-
-      const quadBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-      /* ============================================================
-         2. Ultra-Dense 144 x 240 Sphere Mesh (34,945 vertices)
-         ============================================================ */
-      const LAT_BANDS = 144;
-      const LON_BANDS = 240;
-
-      function createSphereMesh(latBands, lonBands) {
-        const positions = [];
-        const normals = [];
-        const uvs = [];
-        const elevs = [];
-        const indices = [];
-
-        for (let y = 0; y <= latBands; y++) {
-          const v = y / latBands;
-          const theta = v * Math.PI;
-          const sinT = Math.sin(theta);
-          const cosT = Math.cos(theta);
-
-          for (let x = 0; x <= lonBands; x++) {
-            const u = x / lonBands;
-            // Right-handed geographic UV: lon=0° (+Z front), lon=+90°E (+X right), North (+Y up)
-            const lonRad = (u * 2.0 - 1.0) * Math.PI;
-            const nx = sinT * Math.sin(lonRad);
-            const ny = cosT;
-            const nz = sinT * Math.cos(lonRad);
-
-            positions.push(nx, ny, nz);
-            normals.push(nx, ny, nz);
-            uvs.push(u, v);
-            elevs.push(0);
+      } else {
+        function compileShader(type, src) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(sh));
+            return null;
           }
+          return sh;
         }
 
-        for (let y = 0; y < latBands; y++) {
-          for (let x = 0; x < lonBands; x++) {
-            const a = y * (lonBands + 1) + x;
-            const b = a + lonBands + 1;
-            indices.push(a, b, a + 1);
-            indices.push(b, b + 1, a + 1);
+        function createProgram(vsSrc, fsSrc) {
+          const p = gl.createProgram();
+          gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+          gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+          gl.linkProgram(p);
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+            console.error(gl.getProgramInfoLog(p));
+            return null;
           }
+          return p;
         }
 
-        const posBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+        const starVS = `
+          attribute vec2 aPos;
+          varying vec2 vUv;
+          void main() {
+            vUv = aPos * 0.5 + 0.5;
+            gl_Position = vec4(aPos, 0.999, 1.0);
+          }
+        `;
+        const starFS = `
+          precision highp float;
+          varying vec2 vUv;
+          uniform vec2 uRes;
+          uniform float uTime;
+          uniform vec2 uRot;
 
-        const normBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
-
-        const uvBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
-
-        const elevBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, elevBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(elevs), gl.DYNAMIC_DRAW);
-
-        const idxBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
-
-        return { posBuf, normBuf, uvBuf, elevBuf, idxBuf, count: indices.length };
-      }
-
-      const sphere = createSphereMesh(LAT_BANDS, LON_BANDS);
-
-      /* ============================================================
-         3. Smart Self-Hosted + Automatic CDN Fallback NASA Texture Loader
-         ============================================================ */
-      const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') ||
-                       gl.getExtension('MOZ_EXT_texture_filter_anisotropic') ||
-                       gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
-      const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
-      const maxTexSize = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048);
-
-      function createPlaceholderTexture(r, g, b) {
-        const tex = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([r, g, b, 255]));
-        return tex;
-      }
-
-      const dayTex = createPlaceholderTexture(10, 32, 72);
-      const nightTex = createPlaceholderTexture(4, 10, 22);
-      const topoTex = createPlaceholderTexture(0, 0, 0);
-      const waterTex = createPlaceholderTexture(255, 255, 255);
-      const cloudTex = createPlaceholderTexture(0, 0, 0);
-
-      function isPow2(v) { return (v & (v - 1)) === 0; }
-      function nextPow2Down(v) {
-        let p = 1;
-        while (p * 2 <= v) p *= 2;
-        return p;
-      }
-
-      function uploadImageToTexture(tex, img) {
-        let source = img;
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-
-        // Guarantee strict Power-of-Two & GPU max texture size compatibility for WebGL1
-        if (!isPow2(w) || !isPow2(h) || w > maxTexSize || h > maxTexSize) {
-          const tw = Math.min(maxTexSize, isPow2(w) ? w : nextPow2Down(Math.min(w * 2, 2048)));
-          const th = Math.min(maxTexSize / 2, isPow2(h) ? h : nextPow2Down(Math.min(h * 2, 1024)));
-          const c = document.createElement('canvas');
-          c.width = tw;
-          c.height = th;
-          c.getContext('2d').drawImage(img, 0, 0, tw, th);
-          source = c;
-        }
-
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        if (anisoExt && maxAniso > 1) {
-          gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
-        }
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-        gl.generateMipmap(gl.TEXTURE_2D);
-      }
-
-      // Bake real NASA SRTM elevation heights into our 34,945-vertex 3D sphere mesh!
-      function applyRealTopographyDisplacement(img) {
-        try {
-          const cw = 1024;
-          const ch = 512;
-          const c = document.createElement('canvas');
-          c.width = cw;
-          c.height = ch;
-          const ctx = c.getContext('2d');
-          ctx.drawImage(img, 0, 0, cw, ch);
-          const data = ctx.getImageData(0, 0, cw, ch).data;
-
-          const elevs = new Float32Array((LAT_BANDS + 1) * (LON_BANDS + 1));
-          let idx = 0;
-          for (let y = 0; y <= LAT_BANDS; y++) {
-            const v = y / LAT_BANDS;
-            const py = Math.min(ch - 1, Math.floor(v * (ch - 1)));
-            const pyU = Math.max(0, py - 1);
-            const pyD = Math.min(ch - 1, py + 1);
-
-            for (let x = 0; x <= LON_BANDS; x++) {
-              const u = x / LON_BANDS;
-              const px = Math.min(cw - 1, Math.floor(u * (cw - 1)));
-              const pxL = (px - 1 + cw) % cw;
-              const pxR = (px + 1) % cw;
-
-              // 3x3 smoothed SRTM height for sculpted 3D mountain silhouettes
-              const h = (
-                data[(py * cw + px) * 4] * 4 +
-                data[(py * cw + pxL) * 4] +
-                data[(py * cw + pxR) * 4] +
-                data[(pyU * cw + px) * 4] +
-                data[(pyD * cw + px) * 4]
-              ) / (8 * 255);
-
-              elevs[idx++] = h;
-            }
+          float hash21(vec2 p) {
+            p = fract(p * vec2(234.34, 435.345));
+            p += dot(p, p + 34.23);
+            return fract(p.x * p.y);
           }
 
-          gl.bindBuffer(gl.ARRAY_BUFFER, sphere.elevBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, elevs, gl.STATIC_DRAW);
-        } catch (err) {
-          // Safe fallback if canvas readback is restricted
-          console.warn('SRTM vertex displacement skipped:', err);
-        }
-      }
-
-      function loadImageWithFallback(urls, onSuccess) {
-        let i = 0;
-        function tryNext() {
-          if (i >= urls.length) return;
-          const url = urls[i++];
-          const img = new Image();
-          if (/^https?:\/\//i.test(url)) {
-            img.crossOrigin = 'anonymous';
-          }
-          img.onload = () => onSuccess(img);
-          img.onerror = tryNext;
-          img.src = url;
-        }
-        tryNext();
-      }
-
-      const isFileProto = location.protocol === 'file:';
-      function sources(localPath, cdnUrl) {
-        return isFileProto ? [cdnUrl, localPath] : [localPath, cdnUrl];
-      }
-
-      let loadedCount = 0;
-      let revealStart = 0;
-      function markLoaded() {
-        loadedCount++;
-        if (loadedCount === 5 && revealStart === 0) {
-          revealStart = performance.now();
-        }
-      }
-
-      loadImageWithFallback(
-        sources('./textures/earth-day.jpg', 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg'),
-        (img) => { uploadImageToTexture(dayTex, img); markLoaded(); }
-      );
-      loadImageWithFallback(
-        sources('./textures/earth-night.jpg', 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg'),
-        (img) => { uploadImageToTexture(nightTex, img); markLoaded(); }
-      );
-      loadImageWithFallback(
-        sources('./textures/earth-topology.png', 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png'),
-        (img) => {
-          uploadImageToTexture(topoTex, img);
-          applyRealTopographyDisplacement(img);
-          markLoaded();
-        }
-      );
-      loadImageWithFallback(
-        sources('./textures/earth-water.png', 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-water.png'),
-        (img) => { uploadImageToTexture(waterTex, img); markLoaded(); }
-      );
-      loadImageWithFallback(
-        sources('./textures/earth-clouds.jpg', 'https://cdn.jsdelivr.net/gh/Siqister/files@HEAD/2k_earth_clouds.jpg'),
-        (img) => { uploadImageToTexture(cloudTex, img); markLoaded(); }
-      );
-
-      /* ============================================================
-         4. Minimal 4x4 Matrix Math
-         ============================================================ */
-      function mat4Perspective(fovRad, aspect, near, far) {
-        const f = 1.0 / Math.tan(fovRad / 2);
-        const nf = 1 / (near - far);
-        return new Float32Array([
-          f / aspect, 0, 0, 0,
-          0, f, 0, 0,
-          0, 0, (far + near) * nf, -1,
-          0, 0, 2 * far * near * nf, 0
-        ]);
-      }
-
-      function mat4Translate(x, y, z) {
-        return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
-      }
-
-      function mat4Mul(a, b) {
-        const o = new Float32Array(16);
-        for (let c = 0; c < 4; c++) {
-          for (let r = 0; r < 4; r++) {
-            o[c * 4 + r] =
-              a[0 * 4 + r] * b[c * 4 + 0] +
-              a[1 * 4 + r] * b[c * 4 + 1] +
-              a[2 * 4 + r] * b[c * 4 + 2] +
-              a[3 * 4 + r] * b[c * 4 + 3];
-          }
-        }
-        return o;
-      }
-
-      function mat4RotX(a) {
-        const c = Math.cos(a), s = Math.sin(a);
-        return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]);
-      }
-      function mat4RotY(a) {
-        const c = Math.cos(a), s = Math.sin(a);
-        return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
-      }
-      function mat4RotZ(a) {
-        const c = Math.cos(a), s = Math.sin(a);
-        return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-      }
-
-      /* ============================================================
-         5. Interactive Camera, Multi-Touch Pinch/Drag, Double-Tap & 120Hz Inertia
-         ============================================================ */
-      // Start facing East Asia / China / Himalayas / Western Pacific
-      let rotY = -1.86;
-      let rotX = 0.42;
-      let velY = 0;
-      let velX = 0;
-      let camDist = 3.55;
-      let targetDist = 3.55;
-      let interacted = false;
-
-      const MIN_DIST = 1.48;
-      const MAX_DIST = 5.4;
-
-      function getIdealDist() {
-        const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
-        if (aspect < 0.62) return 4.95;      // Narrow portrait phones (e.g. 9:19.5)
-        if (aspect < 0.85) return 4.45;      // Standard portrait phones / tablets
-        if (aspect < 1.15) return 3.90;      // Square / small landscape
-        return 3.55;                         // Desktop / wide landscape
-      }
-
-      function markInteracted() {
-        if (!interacted) {
-          interacted = true;
-          if (hintEl) hintEl.classList.add('hidden');
-        }
-      }
-
-      function updateBaseZoom(forceIdeal) {
-        const ideal = getIdealDist();
-        if (!interacted || forceIdeal) {
-          targetDist = ideal;
-          if (!interacted) camDist = ideal;
-        }
-      }
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        gl.viewport(0, 0, canvas.width, canvas.height);
-        updateBaseZoom(false);
-      }
-      window.addEventListener('resize', resize);
-      window.addEventListener('orientationchange', () => setTimeout(resize, 120));
-      resize();
-
-      // Multi-pointer state (supports 1-finger drag + 2-finger pinch zoom seamlessly)
-      const activePointers = new Map();
-      let prevPinchDist = 0;
-      let prevMidX = 0;
-      let prevMidY = 0;
-      let lastMoveTime = 0;
-
-      // Tap / double-tap detection
-      let tapStartTime = 0;
-      let tapStartX = 0;
-      let tapStartY = 0;
-      let tapMoved = false;
-      let lastTapTime = 0;
-      let lastTapX = 0;
-      let lastTapY = 0;
-
-      function getPinchMetrics() {
-        const pts = Array.from(activePointers.values());
-        const dx = pts[1].x - pts[0].x;
-        const dy = pts[1].y - pts[0].y;
-        return {
-          dist: Math.hypot(dx, dy),
-          midX: (pts[0].x + pts[1].x) * 0.5,
-          midY: (pts[0].y + pts[1].y) * 0.5
-        };
-      }
-
-      function toggleZoomPreset() {
-        const ideal = getIdealDist();
-        const zoomInDist = isTouchDevice ? 2.15 : 2.05;
-        targetDist = targetDist > ideal * 0.78 ? zoomInDist : ideal;
-        velX *= 0.25;
-        velY *= 0.25;
-      }
-
-      // Guard against browser pull-to-refresh / pinch-zoom on older iOS & WeChat WebViews
-      canvas.addEventListener('touchmove', (e) => {
-        if (e.cancelable) e.preventDefault();
-      }, { passive: false });
-
-      canvas.addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-        markInteracted();
-
-        if (activePointers.size === 1) {
-          velX = 0;
-          velY = 0;
-          tapStartTime = performance.now();
-          lastMoveTime = tapStartTime;
-          tapStartX = e.clientX;
-          tapStartY = e.clientY;
-          tapMoved = false;
-        } else if (activePointers.size === 2) {
-          tapMoved = true;
-          velX = 0;
-          velY = 0;
-          const m = getPinchMetrics();
-          prevPinchDist = m.dist;
-          prevMidX = m.midX;
-          prevMidY = m.midY;
-        }
-      });
-
-      canvas.addEventListener('pointermove', (e) => {
-        const prev = activePointers.get(e.pointerId);
-        if (!prev) return;
-
-        const currX = e.clientX;
-        const currY = e.clientY;
-
-        if (activePointers.size === 1) {
-          const dx = currX - prev.x;
-          const dy = currY - prev.y;
-          prev.x = currX;
-          prev.y = currY;
-
-          if (!tapMoved && Math.hypot(currX - tapStartX, currY - tapStartY) > 10) {
-            tapMoved = true;
+          float vnoise2(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash21(i);
+            float b = hash21(i + vec2(1.0, 0.0));
+            float c = hash21(i + vec2(0.0, 1.0));
+            float d = hash21(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
           }
 
-          // Scale drag speed smoothly with zoom level so close-up inspection feels precise
-          const baseSens = isTouchDevice ? 0.0064 : 0.0054;
-          const zoomScale = Math.max(0.32, Math.min(1.25, camDist / 3.55));
-          const stepY = dx * baseSens * zoomScale;
-          const stepX = dy * baseSens * zoomScale;
-
-          rotY += stepY;
-          rotX = Math.max(-1.28, Math.min(1.28, rotX + stepX));
-          // Normalize flick velocity by touch sample interval for identical feel on 60Hz & 120Hz phones
-          const nowMove = performance.now();
-          const evDt = Math.max(0.35, Math.min(2.5, (nowMove - lastMoveTime) / 16.6667));
-          lastMoveTime = nowMove;
-          velY = Math.max(-0.09, Math.min(0.09, velY * 0.45 + (stepY / evDt) * 0.55));
-          velX = Math.max(-0.09, Math.min(0.09, velX * 0.45 + (stepX / evDt) * 0.55));
-        } else if (activePointers.size >= 2) {
-          prev.x = currX;
-          prev.y = currY;
-          const m = getPinchMetrics();
-          if (prevPinchDist > 8 && m.dist > 8) {
-            const scale = prevPinchDist / m.dist;
-            targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist * scale));
+          float starLayer(vec2 uv, float scale, float density, float timeScale) {
+            vec2 gv = fract(uv * scale) - 0.5;
+            vec2 id = floor(uv * scale);
+            float h = hash21(id);
+            if (h < density) return 0.0;
+            vec2 off = vec2(hash21(id + 13.7), hash21(id + 71.3)) - 0.5;
+            float d = length(gv - off * 0.74);
+            float size = mix(0.010, 0.034, fract(h * 91.7));
+            float twinkle = 0.74 + 0.26 * sin(uTime * timeScale + h * 62.83);
+            float core = smoothstep(size, 0.0, d);
+            float glow = exp(-d * 20.0) * 0.22;
+            return (core + glow) * twinkle * smoothstep(density, 1.0, h);
           }
-          // Allow subtle 2-finger pan while pinching
-          const zoomScale = Math.max(0.32, Math.min(1.25, camDist / 3.55));
-          rotY += (m.midX - prevMidX) * 0.0038 * zoomScale;
-          rotX = Math.max(-1.28, Math.min(1.28, rotX + (m.midY - prevMidY) * 0.0038 * zoomScale));
-          prevPinchDist = m.dist;
-          prevMidX = m.midX;
-          prevMidY = m.midY;
-        }
-      });
 
-      function handlePointerEnd(e) {
-        if (!activePointers.has(e.pointerId)) return;
-        const wasSingle = activePointers.size === 1;
-        activePointers.delete(e.pointerId);
+          void main() {
+            vec2 aspect = vec2(uRes.x / max(uRes.y, 1.0), 1.0);
+            vec2 p = (vUv - 0.5) * aspect;
 
-        if (activePointers.size === 2) {
-          const m = getPinchMetrics();
-          prevPinchDist = m.dist;
-          prevMidX = m.midX;
-          prevMidY = m.midY;
-        } else if (activePointers.size === 1) {
-          // Zero jump when lifting one finger out of a pinch
-          velX = 0;
-          velY = 0;
-          tapMoved = true;
-        } else if (wasSingle && !tapMoved) {
-          const now = performance.now();
-          const pressDuration = now - tapStartTime;
-          if (pressDuration < 260) {
-            if (now - lastTapTime < 330 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 42) {
-              toggleZoomPreset();
-              lastTapTime = 0;
-            } else {
-              lastTapTime = now;
-              lastTapX = e.clientX;
-              lastTapY = e.clientY;
-            }
+            float radial = length(p);
+            vec3 col = mix(vec3(0.008, 0.020, 0.052), vec3(0.002, 0.005, 0.014), smoothstep(0.0, 0.96, radial));
+
+            vec2 mwCoord = vec2(p.x * 0.84 + p.y * 0.54, -p.x * 0.54 + p.y * 0.84);
+            float band = exp(-mwCoord.y * mwCoord.y * 12.0);
+            float dust = vnoise2(mwCoord * 5.0 + vec2(uRot.x * 0.10, 1.2)) * 0.65
+                       + vnoise2(mwCoord * 11.0 - vec2(0.0, uRot.y * 0.10)) * 0.35;
+            col += vec3(0.11, 0.20, 0.39) * band * dust * 0.13;
+
+            vec2 drift1 = p + vec2(uRot.x * 0.045, uRot.y * 0.032);
+            vec2 drift2 = p + vec2(uRot.x * 0.090, uRot.y * 0.065);
+            vec2 drift3 = p + vec2(uRot.x * 0.022, uRot.y * 0.018);
+
+            float s1 = starLayer(drift1 + 1.3, 54.0, 0.916, 1.2);
+            float s2 = starLayer(drift2 + 7.9, 102.0, 0.932, 1.7);
+            float s3 = starLayer(drift3 + 21.4, 28.0, 0.969, 0.85);
+            float s4 = starLayer(drift2 + 41.2, 156.0, 0.946, 2.2);
+
+            col += vec3(0.91, 0.965, 1.00) * s1 * 0.95;  // #E8F6FF
+            col += vec3(0.68, 0.937, 1.00) * s2 * 0.62;  // #AEEFFF
+            col += vec3(0.796, 0.922, 1.00) * s3 * 1.12; // #CBEBFF
+            col += vec3(0.78, 0.847, 1.00) * s4 * 0.42;  // #C7D8FF
+
+            gl_FragColor = vec4(col, 1.0);
           }
-        }
-      }
+        `;
 
-      canvas.addEventListener('pointerup', handlePointerEnd);
-      canvas.addEventListener('pointercancel', handlePointerEnd);
+        const earthVS = `
+          attribute vec3 aPos;
+          attribute vec3 aNormal;
+          attribute vec2 aUv;
+          attribute float aElev;
 
-      canvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        markInteracted();
-        targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist + e.deltaY * 0.0018));
-      }, { passive: false });
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform mat4 uModel;
 
-      /* ============================================================
-         6. Frame-Rate-Independent Render Loop (60Hz / 120Hz + Battery Saver)
-         ============================================================ */
-      const startTime = performance.now();
-      let lastFrameTime = startTime;
-      let rafId = 0;
-      let isPageVisible = !document.hidden;
-      // Raking golden sunlight to carve real NASA Himalayan / Andean / Alpine mountain relief
-      const sunRaw = [0.84, 0.30, 0.48];
-      const sunLen = Math.hypot(sunRaw[0], sunRaw[1], sunRaw[2]);
-      const sunDir = [sunRaw[0] / sunLen, sunRaw[1] / sunLen, sunRaw[2] / sunLen];
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          varying vec2 vUv;
+          varying float vElev;
 
-      function bindSphereAttrs(prog, needUv, needElev) {
-        const aPos = gl.getAttribLocation(prog, 'aPos');
-        gl.bindBuffer(gl.ARRAY_BUFFER, sphere.posBuf);
-        gl.enableVertexAttribArray(aPos);
-        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-
-        const aNorm = gl.getAttribLocation(prog, 'aNormal');
-        if (aNorm >= 0) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, sphere.normBuf);
-          gl.enableVertexAttribArray(aNorm);
-          gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
-        }
-
-        if (needUv) {
-          const aUv = gl.getAttribLocation(prog, 'aUv');
-          if (aUv >= 0) {
-            gl.bindBuffer(gl.ARRAY_BUFFER, sphere.uvBuf);
-            gl.enableVertexAttribArray(aUv);
-            gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+          void main() {
+            vec3 displaced = aPos + aNormal * (aElev * 0.022);
+            vUv = aUv;
+            vElev = aElev;
+            vec4 wp = uModel * vec4(displaced, 1.0);
+            vWorldPos = wp.xyz;
+            vWorldNormal = normalize(mat3(uModel) * aNormal);
+            gl_Position = uProj * uView * wp;
           }
-        }
+        `;
 
-        if (needElev) {
-          const aElev = gl.getAttribLocation(prog, 'aElev');
-          if (aElev >= 0) {
-            gl.bindBuffer(gl.ARRAY_BUFFER, sphere.elevBuf);
-            gl.enableVertexAttribArray(aElev);
-            gl.vertexAttribPointer(aElev, 1, gl.FLOAT, false, 0, 0);
+        const earthFS = `
+          precision highp float;
+
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          varying vec2 vUv;
+          varying float vElev;
+
+          uniform sampler2D uDayTex;
+          uniform sampler2D uNightTex;
+          uniform sampler2D uTopoTex;
+          uniform sampler2D uWaterTex;
+          uniform sampler2D uCloudTex;
+          uniform vec3 uSunDir;
+          uniform vec3 uCamPos;
+          uniform float uCloudShift;
+          uniform float uReveal;
+
+          void main() {
+            vec3 dayRgb = texture2D(uDayTex, vUv).rgb;
+            vec3 nightRgb = texture2D(uNightTex, vUv).rgb;
+            float topo = texture2D(uTopoTex, vUv).r;
+            float waterMask = smoothstep(0.18, 0.72, texture2D(uWaterTex, vUv).r);
+            float landMask = 1.0 - waterMask;
+
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(uCamPos - vWorldPos);
+            vec3 L = normalize(uSunDir);
+
+            vec2 t = vec2(1.0 / 2048.0, 1.0 / 1024.0);
+            float hTL = texture2D(uTopoTex, vUv + vec2(-t.x, -t.y)).r;
+            float hT  = texture2D(uTopoTex, vUv + vec2( 0.0, -t.y)).r;
+            float hTR = texture2D(uTopoTex, vUv + vec2( t.x, -t.y)).r;
+            float hL  = texture2D(uTopoTex, vUv + vec2(-t.x,  0.0)).r;
+            float hR  = texture2D(uTopoTex, vUv + vec2( t.x,  0.0)).r;
+            float hBL = texture2D(uTopoTex, vUv + vec2(-t.x,  t.y)).r;
+            float hB  = texture2D(uTopoTex, vUv + vec2( 0.0,  t.y)).r;
+            float hBR = texture2D(uTopoTex, vUv + vec2( t.x,  t.y)).r;
+
+            float gxLand = (hTR + 2.0 * hR + hBR) - (hTL + 2.0 * hL + hBL);
+            float gyLand = (hBL + 2.0 * hB + hBR) - (hTL + 2.0 * hT + hTR);
+
+            vec2 tSea = vec2(1.0 / 2048.0, 1.0 / 1024.0);
+            float bR = texture2D(uDayTex, vUv + vec2( tSea.x, 0.0)).b;
+            float bL = texture2D(uDayTex, vUv + vec2(-tSea.x, 0.0)).b;
+            float bD = texture2D(uDayTex, vUv + vec2(0.0,  tSea.y)).b;
+            float bU = texture2D(uDayTex, vUv + vec2(0.0, -tSea.y)).b;
+            float gxSea = (bR - bL) * 2.0;
+            float gySea = (bD - bU) * 2.0;
+
+            vec3 T = normalize(cross(vec3(0.0, 1.0, 0.0001), N));
+            vec3 B = cross(N, T);
+
+            float dx = mix(gxLand * 7.2, gxSea * 1.6, waterMask);
+            float dy = mix(gyLand * 7.2, gySea * 1.6, waterMask);
+            vec3 reliefN = normalize(N - T * dx - B * dy);
+
+            float avgH = (hT + hB + hL + hR) * 0.25;
+            float cavity = clamp((avgH - topo) * 8.0, 0.0, 0.34);
+            float ao = 1.0 - cavity * landMask;
+
+            vec3 oceanCol = dayRgb;
+            float shallowSignal = smoothstep(0.24, 0.62, dayRgb.b + dayRgb.g * 0.45);
+            oceanCol = mix(
+              oceanCol * vec3(0.76, 0.88, 1.08),
+              oceanCol * vec3(0.82, 1.18, 1.24) + vec3(0.0, 0.045, 0.065),
+              shallowSignal
+            );
+            vec3 landCol = pow(max(dayRgb, vec3(0.0)), vec3(0.95)) * vec3(1.08, 1.07, 1.03);
+            vec3 albedo = mix(landCol, oceanCol, waterMask);
+
+            float ndotl = dot(N, L);
+            float reliefDiff = max(dot(reliefN, L), 0.0);
+            float diffuse = mix(reliefDiff, max(ndotl, 0.0) * 0.55 + reliefDiff * 0.45, waterMask * 0.72);
+            float dayFactor = smoothstep(-0.14, 0.22, ndotl);
+
+            vec2 shadowUv = vec2(fract(vUv.x - uCloudShift + 0.0024), clamp(vUv.y - 0.0010, 0.0, 1.0));
+            float cloudShadow = 1.0 - smoothstep(0.18, 0.82, texture2D(uCloudTex, shadowUv).r) * 0.42;
+
+            vec3 sunCol = vec3(1.06, 1.03, 0.98);
+            vec3 dayLit = albedo * (0.065 + diffuse * 1.26 * ao * cloudShadow) * sunCol;
+
+            vec3 H = normalize(L + V);
+            float ndoth = max(dot(N, H), 0.0);
+            float oceanSpec = (pow(ndoth, 80.0) * 0.75 + pow(ndoth, 18.0) * 0.14)
+                            * waterMask * smoothstep(0.0, 0.32, ndotl) * cloudShadow;
+            dayLit += vec3(0.80, 0.92, 1.00) * oceanSpec;
+
+            float nightFactor = smoothstep(0.12, -0.24, ndotl);
+            float cityLuma = max(nightRgb.r - nightRgb.b * 0.75, 0.0);
+            vec3 warmCities = vec3(1.0, 0.72, 0.34) * pow(cityLuma, 0.78) * 2.55;
+            vec3 nightBase = nightRgb * vec3(0.28, 0.38, 0.58) + albedo * vec3(0.012, 0.024, 0.055);
+            vec3 nightLit = nightBase + warmCities * nightFactor;
+
+            vec3 surfaceCol = mix(nightLit, dayLit, dayFactor);
+
+            float twilight = exp(-pow((ndotl + 0.015) * 6.0, 2.0));
+            surfaceCol += vec3(0.62, 0.26, 0.10) * twilight * (0.14 + topo * 0.24);
+
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.15);
+            float sunRim = smoothstep(-0.35, 0.68, ndotl);
+            vec3 atmoCol = mix(vec3(0.08, 0.28, 0.74), vec3(0.32, 0.74, 1.00), sunRim);
+            surfaceCol += atmoCol * fresnel * (0.24 + 0.80 * sunRim);
+
+            surfaceCol = surfaceCol / (surfaceCol + vec3(0.86)) * 1.56;
+            gl_FragColor = vec4(surfaceCol * uReveal, 1.0);
           }
-        }
+        `;
 
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sphere.idxBuf);
-      }
+        const cloudVS = `
+          attribute vec3 aPos;
+          attribute vec3 aNormal;
+          attribute vec2 aUv;
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform mat4 uModel;
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          varying vec2 vUv;
+          void main() {
+            vUv = aUv;
+            vec4 wp = uModel * vec4(aPos * 1.024, 1.0);
+            vWorldPos = wp.xyz;
+            vWorldNormal = normalize(mat3(uModel) * aNormal);
+            gl_Position = uProj * uView * wp;
+          }
+        `;
 
-      function render(now) {
-        if (!isPageVisible) return;
+        const cloudFS = `
+          precision highp float;
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          varying vec2 vUv;
+          uniform sampler2D uCloudTex;
+          uniform vec3 uSunDir;
+          uniform vec3 uCamPos;
+          uniform float uCloudShift;
+          uniform float uReveal;
 
-        // Normalize delta to 60fps units so 120Hz phones & 60Hz screens feel identical
-        const dt = Math.min(Math.max((now - lastFrameTime) / 16.6667, 0.1), 2.5);
-        lastFrameTime = now;
+          void main() {
+            vec2 cuv = vec2(fract(vUv.x - uCloudShift), vUv.y);
+            float raw = texture2D(uCloudTex, cuv).r;
+            float c = smoothstep(0.14, 0.90, raw);
+            if (c < 0.01) discard;
 
-        const t = (now - startTime) * 0.001;
-        const cloudShift = (t * 0.0022) % 1.0;
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(uCamPos - vWorldPos);
+            vec3 L = normalize(uSunDir);
+            float ndotl = dot(N, L);
 
-        let reveal = 0.0;
-        if (revealStart > 0) {
-          reveal = Math.min(1.0, (now - revealStart) / 650);
-          reveal = reveal * reveal * (3.0 - 2.0 * reveal);
-        } else if (loadedCount >= 2 && t > 1.0) {
-          reveal = Math.min(1.0, (t - 1.0) * 1.4);
-        }
+            float dayMix = smoothstep(-0.20, 0.22, ndotl);
+            float twilight = exp(-pow((ndotl + 0.02) * 5.2, 2.0));
+            vec3 dayCloud = vec3(0.98, 0.99, 1.0) * (0.18 + max(ndotl, 0.0) * 0.98);
+            dayCloud += vec3(0.94, 0.48, 0.24) * twilight * 0.34;
+            vec3 nightCloud = vec3(0.022, 0.044, 0.090);
+            vec3 col = mix(nightCloud, dayCloud, dayMix);
 
-        if (activePointers.size === 0) {
-          rotY += (0.0012 + velY) * dt;
-          rotX = Math.max(-1.28, Math.min(1.28, rotX + velX * dt));
-          const decay = Math.pow(0.94, dt);
-          velY *= decay;
-          velX *= decay;
-          if (Math.abs(velY) < 1e-5) velY = 0;
-          if (Math.abs(velX) < 1e-5) velX = 0;
-        }
+            float limb = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+            col = mix(col, vec3(0.46, 0.78, 1.0), limb * 0.30 * dayMix);
 
-        const zoomLerp = 1.0 - Math.pow(0.90, dt);
-        camDist += (targetDist - camDist) * zoomLerp;
+            float alpha = c * 0.58 * (0.42 + 0.58 * dayMix) * uReveal;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `;
 
-        // Gently dim center title when zoomed in close so user can admire terrain unobstructed
-        if (titleWrap) {
-          const isZoomedClose = camDist < getIdealDist() * 0.74;
-          titleWrap.classList.toggle('zoomed', isZoomedClose);
-        }
+        const atmoVS = `
+          attribute vec3 aPos;
+          attribute vec3 aNormal;
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform mat4 uModel;
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = uModel * vec4(aPos * 1.185, 1.0);
+            vWorldPos = wp.xyz;
+            vWorldNormal = normalize(mat3(uModel) * aNormal);
+            gl_Position = uProj * uView * wp;
+          }
+        `;
+        const atmoFS = `
+          precision highp float;
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          uniform vec3 uCamPos;
+          uniform vec3 uSunDir;
+          uniform float uReveal;
+          void main() {
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(uCamPos - vWorldPos);
+            vec3 L = normalize(uSunDir);
 
-        gl.clearColor(0.005, 0.014, 0.036, 1.0);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            float rim = clamp(dot(-N, V) / 0.54, 0.0, 1.0);
+            float glow = pow(rim, 3.0) * 1.18;
+            vec3 radial = normalize(vWorldPos);
+            float sunSide = 0.22 + 0.78 * smoothstep(-0.35, 0.72, dot(radial, L));
+            vec3 col = mix(vec3(0.12, 0.42, 0.96), vec3(0.38, 0.82, 1.00), sunSide);
+            gl_FragColor = vec4(col * glow * sunSide * uReveal, glow * sunSide * 0.92 * uReveal);
+          }
+        `;
 
-        // --- Pass 1: Deep Space Starfield & Milky Way ---
-        gl.disable(gl.DEPTH_TEST);
-        gl.disable(gl.CULL_FACE);
-        gl.disable(gl.BLEND);
+        const starProg = createProgram(starVS, starFS);
+        const earthProg = createProgram(earthVS, earthFS);
+        const cloudProg = createProgram(cloudVS, cloudFS);
+        const atmoProg = createProgram(atmoVS, atmoFS);
 
-        gl.useProgram(starProg);
-        const sPos = gl.getAttribLocation(starProg, 'aPos');
+        const quadBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-        gl.enableVertexAttribArray(sPos);
-        gl.vertexAttribPointer(sPos, 2, gl.FLOAT, false, 0, 0);
-        gl.uniform2f(gl.getUniformLocation(starProg, 'uRes'), canvas.width, canvas.height);
-        gl.uniform1f(gl.getUniformLocation(starProg, 'uTime'), t);
-        gl.uniform2f(gl.getUniformLocation(starProg, 'uRot'), rotY, rotX);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
-        if (reveal > 0.001) {
-          const aspect = canvas.width / Math.max(canvas.height, 1);
-          const proj = mat4Perspective((40 * Math.PI) / 180, aspect, 0.1, 30.0);
-          const view = mat4Translate(0, 0, -camDist);
-          const tilt = mat4RotZ(-0.22);
-          const model = mat4Mul(mat4Mul(mat4RotX(rotX), tilt), mat4RotY(rotY));
+        const LAT_BANDS = 144;
+        const LON_BANDS = 240;
 
-          // --- Pass 2: NASA 4K Earth Surface with Real SRTM 3D Mountain Relief ---
-          gl.enable(gl.DEPTH_TEST);
-          gl.depthMask(true);
-          gl.enable(gl.CULL_FACE);
-          gl.cullFace(gl.BACK);
+        function createSphereMesh(latBands, lonBands) {
+          const positions = [], normals = [], uvs = [], elevs = [], indices = [];
+          for (let y = 0; y <= latBands; y++) {
+            const v = y / latBands;
+            const theta = v * Math.PI;
+            const sinT = Math.sin(theta), cosT = Math.cos(theta);
+            for (let x = 0; x <= lonBands; x++) {
+              const u = x / lonBands;
+              const lonRad = (u * 2.0 - 1.0) * Math.PI;
+              const nx = sinT * Math.sin(lonRad);
+              const ny = cosT;
+              const nz = sinT * Math.cos(lonRad);
+              positions.push(nx, ny, nz);
+              normals.push(nx, ny, nz);
+              uvs.push(u, v);
+              elevs.push(0);
+            }
+          }
+          for (let y = 0; y < latBands; y++) {
+            for (let x = 0; x < lonBands; x++) {
+              const a = y * (lonBands + 1) + x;
+              const b = a + lonBands + 1;
+              indices.push(a, b, a + 1);
+              indices.push(b, b + 1, a + 1);
+            }
+          }
+          const posBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+          const normBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+          const uvBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
+          const elevBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, elevBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(elevs), gl.DYNAMIC_DRAW);
+          const idxBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+          return { posBuf, normBuf, uvBuf, elevBuf, idxBuf, count: indices.length };
+        }
+
+        const sphere = createSphereMesh(LAT_BANDS, LON_BANDS);
+
+        const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') ||
+                         gl.getExtension('MOZ_EXT_texture_filter_anisotropic') ||
+                         gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+        const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
+        const maxTexSize = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048);
+
+        function createPlaceholderTexture(r, g, b) {
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([r, g, b, 255]));
+          return tex;
+        }
+
+        const dayTex = createPlaceholderTexture(10, 32, 72);
+        const nightTex = createPlaceholderTexture(4, 10, 22);
+        const topoTex = createPlaceholderTexture(0, 0, 0);
+        const waterTex = createPlaceholderTexture(255, 255, 255);
+        const cloudTex = createPlaceholderTexture(0, 0, 0);
+
+        function isPow2(v) { return (v & (v - 1)) === 0; }
+        function nextPow2Down(v) { let p = 1; while (p * 2 <= v) p *= 2; return p; }
+
+        function uploadImageToTexture(tex, img) {
+          let source = img;
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!isPow2(w) || !isPow2(h) || w > maxTexSize || h > maxTexSize) {
+            const tw = Math.min(maxTexSize, isPow2(w) ? w : nextPow2Down(Math.min(w * 2, 2048)));
+            const th = Math.min(maxTexSize / 2, isPow2(h) ? h : nextPow2Down(Math.min(h * 2, 1024)));
+            const c = document.createElement('canvas');
+            c.width = tw; c.height = th;
+            c.getContext('2d').drawImage(img, 0, 0, tw, th);
+            source = c;
+          }
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          if (anisoExt && maxAniso > 1) {
+            gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+          }
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+          gl.generateMipmap(gl.TEXTURE_2D);
+        }
+
+        function applyRealTopographyDisplacement(img) {
+          try {
+            const cw = 1024, ch = 512;
+            const c = document.createElement('canvas');
+            c.width = cw; c.height = ch;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, cw, ch);
+            const data = ctx.getImageData(0, 0, cw, ch).data;
+            const elevs = new Float32Array((LAT_BANDS + 1) * (LON_BANDS + 1));
+            let idx = 0;
+            for (let y = 0; y <= LAT_BANDS; y++) {
+              const py = Math.min(ch - 1, Math.floor((y / LAT_BANDS) * (ch - 1)));
+              const pyU = Math.max(0, py - 1);
+              const pyD = Math.min(ch - 1, py + 1);
+              for (let x = 0; x <= LON_BANDS; x++) {
+                const px = Math.min(cw - 1, Math.floor((x / LON_BANDS) * (cw - 1)));
+                const pxL = (px - 1 + cw) % cw;
+                const pxR = (px + 1) % cw;
+                const h = (
+                  data[(py * cw + px) * 4] * 4 +
+                  data[(py * cw + pxL) * 4] +
+                  data[(py * cw + pxR) * 4] +
+                  data[(pyU * cw + px) * 4] +
+                  data[(pyD * cw + px) * 4]
+                ) / (8 * 255);
+                elevs[idx++] = h;
+              }
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, sphere.elevBuf);
+            gl.bufferData(gl.ARRAY_BUFFER, elevs, gl.STATIC_DRAW);
+          } catch (err) {
+            console.warn('SRTM vertex displacement skipped:', err);
+          }
+        }
+
+        function loadImageWithFallback(urls, onSuccess) {
+          let i = 0;
+          function tryNext() {
+            if (i >= urls.length) return;
+            const url = urls[i++];
+            const img = new Image();
+            if (/^https?:\/\//i.test(url)) img.crossOrigin = 'anonymous';
+            img.onload = () => onSuccess(img);
+            img.onerror = tryNext;
+            img.src = url;
+          }
+          tryNext();
+        }
+
+        const isFileProto = location.protocol === 'file:';
+        function sources(localPath, cdnUrl) {
+          return isFileProto ? [cdnUrl, localPath] : [localPath, cdnUrl];
+        }
+
+        let loadedCount = 0;
+        let revealStart = 0;
+        function markLoaded() {
+          loadedCount++;
+          if (loadedCount === 5 && revealStart === 0) revealStart = performance.now();
+        }
+
+        loadImageWithFallback(
+          sources('./textures/earth-day.jpg', 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg'),
+          (img) => { uploadImageToTexture(dayTex, img); markLoaded(); }
+        );
+        loadImageWithFallback(
+          sources('./textures/earth-night.jpg', 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg'),
+          (img) => { uploadImageToTexture(nightTex, img); markLoaded(); }
+        );
+        loadImageWithFallback(
+          sources('./textures/earth-topology.png', 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png'),
+          (img) => { uploadImageToTexture(topoTex, img); applyRealTopographyDisplacement(img); markLoaded(); }
+        );
+        loadImageWithFallback(
+          sources('./textures/earth-water.png', 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-water.png'),
+          (img) => { uploadImageToTexture(waterTex, img); markLoaded(); }
+        );
+        loadImageWithFallback(
+          sources('./textures/earth-clouds.jpg', 'https://cdn.jsdelivr.net/gh/Siqister/files@HEAD/2k_earth_clouds.jpg'),
+          (img) => { uploadImageToTexture(cloudTex, img); markLoaded(); }
+        );
+
+        function mat4Perspective(fovRad, aspect, near, far) {
+          const f = 1.0 / Math.tan(fovRad / 2);
+          const nf = 1 / (near - far);
+          return new Float32Array([
+            f / aspect, 0, 0, 0,
+            0, f, 0, 0,
+            0, 0, (far + near) * nf, -1,
+            0, 0, 2 * far * near * nf, 0
+          ]);
+        }
+        function mat4Translate(x, y, z) {
+          return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+        }
+        function mat4Mul(a, b) {
+          const o = new Float32Array(16);
+          for (let c = 0; c < 4; c++) {
+            for (let r = 0; r < 4; r++) {
+              o[c * 4 + r] =
+                a[0 * 4 + r] * b[c * 4 + 0] +
+                a[1 * 4 + r] * b[c * 4 + 1] +
+                a[2 * 4 + r] * b[c * 4 + 2] +
+                a[3 * 4 + r] * b[c * 4 + 3];
+            }
+          }
+          return o;
+        }
+        function mat4RotX(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+        function mat4RotY(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
+        function mat4RotZ(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); }
+
+        let rotY = -1.86;
+        let rotX = 0.42;
+        let velY = 0;
+        let velX = 0;
+        let camDist = 3.72;
+        let targetDist = 3.72;
+        let interacted = false;
+
+        const MIN_DIST = 1.48;
+        const MAX_DIST = 5.4;
+
+        function getIdealDist() {
+          const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+          if (aspect < 0.62) return 5.05;
+          if (aspect < 0.85) return 4.55;
+          if (aspect < 1.15) return 4.05;
+          return 3.72; // Slightly elevated & framed with room for below-Earth yinsangc entrance
+        }
+
+        function markInteracted() {
+          if (!interacted) {
+            interacted = true;
+            if (hintEl) hintEl.classList.add('hidden');
+          }
+        }
+
+        function updateBaseZoom(forceIdeal) {
+          const ideal = getIdealDist();
+          if (!interacted || forceIdeal) {
+            targetDist = ideal;
+            if (!interacted) camDist = ideal;
+          }
+        }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          updateBaseZoom(false);
+        }
+        window.addEventListener('resize', resize);
+        window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+        resize();
+
+        const activePointers = new Map();
+        let prevPinchDist = 0, prevMidX = 0, prevMidY = 0, lastMoveTime = 0;
+        let tapStartTime = 0, tapStartX = 0, tapStartY = 0, tapMoved = false;
+        let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+        function getPinchMetrics() {
+          const pts = Array.from(activePointers.values());
+          return {
+            dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+            midX: (pts[0].x + pts[1].x) * 0.5,
+            midY: (pts[0].y + pts[1].y) * 0.5
+          };
+        }
+
+        function toggleZoomPreset() {
+          const ideal = getIdealDist();
+          const zoomInDist = isTouchDevice ? 2.15 : 2.05;
+          targetDist = targetDist > ideal * 0.78 ? zoomInDist : ideal;
+          velX *= 0.25;
+          velY *= 0.25;
+        }
+
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          markInteracted();
+
+          if (activePointers.size === 1) {
+            velX = 0; velY = 0;
+            tapStartTime = performance.now();
+            lastMoveTime = tapStartTime;
+            tapStartX = e.clientX; tapStartY = e.clientY;
+            tapMoved = false;
+          } else if (activePointers.size === 2) {
+            tapMoved = true; velX = 0; velY = 0;
+            const m = getPinchMetrics();
+            prevPinchDist = m.dist; prevMidX = m.midX; prevMidY = m.midY;
+          }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          const prev = activePointers.get(e.pointerId);
+          if (!prev) return;
+          const currX = e.clientX, currY = e.clientY;
+
+          if (activePointers.size === 1) {
+            const dx = currX - prev.x, dy = currY - prev.y;
+            prev.x = currX; prev.y = currY;
+            if (!tapMoved && Math.hypot(currX - tapStartX, currY - tapStartY) > 10) tapMoved = true;
+
+            const baseSens = isTouchDevice ? 0.0064 : 0.0054;
+            const zoomScale = Math.max(0.32, Math.min(1.25, camDist / 3.55));
+            const stepY = dx * baseSens * zoomScale;
+            const stepX = dy * baseSens * zoomScale;
+
+            rotY += stepY;
+            rotX = Math.max(-1.28, Math.min(1.28, rotX + stepX));
+            const nowMove = performance.now();
+            const evDt = Math.max(0.35, Math.min(2.5, (nowMove - lastMoveTime) / 16.6667));
+            lastMoveTime = nowMove;
+            velY = Math.max(-0.09, Math.min(0.09, velY * 0.45 + (stepY / evDt) * 0.55));
+            velX = Math.max(-0.09, Math.min(0.09, velX * 0.45 + (stepX / evDt) * 0.55));
+          } else if (activePointers.size >= 2) {
+            prev.x = currX; prev.y = currY;
+            const m = getPinchMetrics();
+            if (prevPinchDist > 8 && m.dist > 8) {
+              targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist * (prevPinchDist / m.dist)));
+            }
+            const zoomScale = Math.max(0.32, Math.min(1.25, camDist / 3.55));
+            rotY += (m.midX - prevMidX) * 0.0038 * zoomScale;
+            rotX = Math.max(-1.28, Math.min(1.28, rotX + (m.midY - prevMidY) * 0.0038 * zoomScale));
+            prevPinchDist = m.dist; prevMidX = m.midX; prevMidY = m.midY;
+          }
+        });
+
+        function handlePointerEnd(e) {
+          if (!activePointers.has(e.pointerId)) return;
+          const wasSingle = activePointers.size === 1;
+          activePointers.delete(e.pointerId);
+
+          if (activePointers.size === 2) {
+            const m = getPinchMetrics();
+            prevPinchDist = m.dist; prevMidX = m.midX; prevMidY = m.midY;
+          } else if (activePointers.size === 1) {
+            velX = 0; velY = 0; tapMoved = true;
+          } else if (wasSingle && !tapMoved) {
+            const now = performance.now();
+            if (now - tapStartTime < 260) {
+              if (now - lastTapTime < 330 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 42) {
+                toggleZoomPreset();
+                lastTapTime = 0;
+              } else {
+                lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+              }
+            }
+          }
+        }
+
+        canvas.addEventListener('pointerup', handlePointerEnd);
+        canvas.addEventListener('pointercancel', handlePointerEnd);
+
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          markInteracted();
+          targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist + e.deltaY * 0.0018));
+        }, { passive: false });
+
+        const startTime = performance.now();
+        let lastFrameTime = startTime;
+        let earthRaf = 0;
+        let earthRunning = false;
+        const sunRaw = [0.84, 0.30, 0.48];
+        const sunLen = Math.hypot(sunRaw[0], sunRaw[1], sunRaw[2]);
+        const sunDir = [sunRaw[0] / sunLen, sunRaw[1] / sunLen, sunRaw[2] / sunLen];
+
+        function bindSphereAttrs(prog, needUv, needElev) {
+          const aPos = gl.getAttribLocation(prog, 'aPos');
+          gl.bindBuffer(gl.ARRAY_BUFFER, sphere.posBuf);
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+          const aNorm = gl.getAttribLocation(prog, 'aNormal');
+          if (aNorm >= 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, sphere.normBuf);
+            gl.enableVertexAttribArray(aNorm);
+            gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
+          }
+          if (needUv) {
+            const aUv = gl.getAttribLocation(prog, 'aUv');
+            if (aUv >= 0) {
+              gl.bindBuffer(gl.ARRAY_BUFFER, sphere.uvBuf);
+              gl.enableVertexAttribArray(aUv);
+              gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+            }
+          }
+          if (needElev) {
+            const aElev = gl.getAttribLocation(prog, 'aElev');
+            if (aElev >= 0) {
+              gl.bindBuffer(gl.ARRAY_BUFFER, sphere.elevBuf);
+              gl.enableVertexAttribArray(aElev);
+              gl.vertexAttribPointer(aElev, 1, gl.FLOAT, false, 0, 0);
+            }
+          }
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sphere.idxBuf);
+        }
+
+        function renderEarth(now) {
+          if (!earthRunning || !isPageVisible) return;
+
+          const dt = Math.min(Math.max((now - lastFrameTime) / 16.6667, 0.1), 2.5);
+          lastFrameTime = now;
+
+          const t = (now - startTime) * 0.001;
+          const cloudShift = (t * 0.0022) % 1.0;
+
+          let reveal = 0.0;
+          if (revealStart > 0) {
+            reveal = Math.min(1.0, (now - revealStart) / 650);
+            reveal = reveal * reveal * (3.0 - 2.0 * reveal);
+          } else if (loadedCount >= 2 && t > 1.0) {
+            reveal = Math.min(1.0, (t - 1.0) * 1.4);
+          }
+
+          if (activePointers.size === 0) {
+            rotY += (0.0012 + velY) * dt;
+            rotX = Math.max(-1.28, Math.min(1.28, rotX + velX * dt));
+            const decay = Math.pow(0.94, dt);
+            velY *= decay;
+            velX *= decay;
+            if (Math.abs(velY) < 1e-5) velY = 0;
+            if (Math.abs(velX) < 1e-5) velX = 0;
+          }
+
+          const zoomLerp = 1.0 - Math.pow(0.90, dt);
+          camDist += (targetDist - camDist) * zoomLerp;
+
+          const idealNow = getIdealDist();
+          if (titleWrap) titleWrap.classList.toggle('zoomed', camDist < idealNow * 0.74);
+          if (portalDock) portalDock.classList.toggle('zoomed', camDist < idealNow * 0.88);
+
+          gl.clearColor(0.005, 0.014, 0.036, 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.CULL_FACE);
           gl.disable(gl.BLEND);
 
-          gl.useProgram(earthProg);
-          bindSphereAttrs(earthProg, true, true);
-          gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uProj'), false, proj);
-          gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uView'), false, view);
-          gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uModel'), false, model);
-          gl.uniform3f(gl.getUniformLocation(earthProg, 'uCamPos'), 0, 0, camDist);
-          gl.uniform3f(gl.getUniformLocation(earthProg, 'uSunDir'), sunDir[0], sunDir[1], sunDir[2]);
-          gl.uniform1f(gl.getUniformLocation(earthProg, 'uCloudShift'), cloudShift);
-          gl.uniform1f(gl.getUniformLocation(earthProg, 'uReveal'), reveal);
+          gl.useProgram(starProg);
+          const sPos = gl.getAttribLocation(starProg, 'aPos');
+          gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+          gl.enableVertexAttribArray(sPos);
+          gl.vertexAttribPointer(sPos, 2, gl.FLOAT, false, 0, 0);
+          gl.uniform2f(gl.getUniformLocation(starProg, 'uRes'), canvas.width, canvas.height);
+          gl.uniform1f(gl.getUniformLocation(starProg, 'uTime'), t);
+          gl.uniform2f(gl.getUniformLocation(starProg, 'uRot'), rotY, rotX);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-          gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, dayTex);
-          gl.uniform1i(gl.getUniformLocation(earthProg, 'uDayTex'), 0);
+          if (reveal > 0.001) {
+            const aspect = canvas.width / Math.max(canvas.height, 1);
+            const proj = mat4Perspective((40 * Math.PI) / 180, aspect, 0.1, 30.0);
+            // Gently elevate Earth (+0.11 Y) so below-Earth yinsangc entrance breathes cleanly
+            const yOffset = aspect < 0.85 ? 0.14 : 0.10;
+            const view = mat4Translate(0, yOffset, -camDist);
+            const tilt = mat4RotZ(-0.22);
+            const model = mat4Mul(mat4Mul(mat4RotX(rotX), tilt), mat4RotY(rotY));
 
-          gl.activeTexture(gl.TEXTURE1);
-          gl.bindTexture(gl.TEXTURE_2D, nightTex);
-          gl.uniform1i(gl.getUniformLocation(earthProg, 'uNightTex'), 1);
+            gl.enable(gl.DEPTH_TEST);
+            gl.depthMask(true);
+            gl.enable(gl.CULL_FACE);
+            gl.cullFace(gl.BACK);
+            gl.disable(gl.BLEND);
 
-          gl.activeTexture(gl.TEXTURE2);
-          gl.bindTexture(gl.TEXTURE_2D, topoTex);
-          gl.uniform1i(gl.getUniformLocation(earthProg, 'uTopoTex'), 2);
+            gl.useProgram(earthProg);
+            bindSphereAttrs(earthProg, true, true);
+            gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uProj'), false, proj);
+            gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uView'), false, view);
+            gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uModel'), false, model);
+            gl.uniform3f(gl.getUniformLocation(earthProg, 'uCamPos'), 0, -yOffset, camDist);
+            gl.uniform3f(gl.getUniformLocation(earthProg, 'uSunDir'), sunDir[0], sunDir[1], sunDir[2]);
+            gl.uniform1f(gl.getUniformLocation(earthProg, 'uCloudShift'), cloudShift);
+            gl.uniform1f(gl.getUniformLocation(earthProg, 'uReveal'), reveal);
 
-          gl.activeTexture(gl.TEXTURE3);
-          gl.bindTexture(gl.TEXTURE_2D, waterTex);
-          gl.uniform1i(gl.getUniformLocation(earthProg, 'uWaterTex'), 3);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, dayTex);
+            gl.uniform1i(gl.getUniformLocation(earthProg, 'uDayTex'), 0);
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, nightTex);
+            gl.uniform1i(gl.getUniformLocation(earthProg, 'uNightTex'), 1);
+            gl.activeTexture(gl.TEXTURE2);
+            gl.bindTexture(gl.TEXTURE_2D, topoTex);
+            gl.uniform1i(gl.getUniformLocation(earthProg, 'uTopoTex'), 2);
+            gl.activeTexture(gl.TEXTURE3);
+            gl.bindTexture(gl.TEXTURE_2D, waterTex);
+            gl.uniform1i(gl.getUniformLocation(earthProg, 'uWaterTex'), 3);
+            gl.activeTexture(gl.TEXTURE4);
+            gl.bindTexture(gl.TEXTURE_2D, cloudTex);
+            gl.uniform1i(gl.getUniformLocation(earthProg, 'uCloudTex'), 4);
+            gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_SHORT, 0);
 
-          gl.activeTexture(gl.TEXTURE4);
-          gl.bindTexture(gl.TEXTURE_2D, cloudTex);
-          gl.uniform1i(gl.getUniformLocation(earthProg, 'uCloudTex'), 4);
+            gl.depthMask(false);
+            gl.cullFace(gl.BACK);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-          gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_SHORT, 0);
+            gl.useProgram(cloudProg);
+            bindSphereAttrs(cloudProg, true, false);
+            gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uProj'), false, proj);
+            gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uView'), false, view);
+            gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uModel'), false, model);
+            gl.uniform3f(gl.getUniformLocation(cloudProg, 'uCamPos'), 0, -yOffset, camDist);
+            gl.uniform3f(gl.getUniformLocation(cloudProg, 'uSunDir'), sunDir[0], sunDir[1], sunDir[2]);
+            gl.uniform1f(gl.getUniformLocation(cloudProg, 'uCloudShift'), cloudShift);
+            gl.uniform1f(gl.getUniformLocation(cloudProg, 'uReveal'), reveal);
+            gl.activeTexture(gl.TEXTURE4);
+            gl.bindTexture(gl.TEXTURE_2D, cloudTex);
+            gl.uniform1i(gl.getUniformLocation(cloudProg, 'uCloudTex'), 4);
+            gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_SHORT, 0);
 
-          // --- Pass 3: Dedicated Elevated NASA 2K Satellite Cloud Shell ---
-          gl.depthMask(false);
-          gl.cullFace(gl.BACK);
-          gl.enable(gl.BLEND);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            gl.cullFace(gl.FRONT);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
-          gl.useProgram(cloudProg);
-          bindSphereAttrs(cloudProg, true, false);
-          gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uProj'), false, proj);
-          gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uView'), false, view);
-          gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uModel'), false, model);
-          gl.uniform3f(gl.getUniformLocation(cloudProg, 'uCamPos'), 0, 0, camDist);
-          gl.uniform3f(gl.getUniformLocation(cloudProg, 'uSunDir'), sunDir[0], sunDir[1], sunDir[2]);
-          gl.uniform1f(gl.getUniformLocation(cloudProg, 'uCloudShift'), cloudShift);
-          gl.uniform1f(gl.getUniformLocation(cloudProg, 'uReveal'), reveal);
-          gl.activeTexture(gl.TEXTURE4);
-          gl.bindTexture(gl.TEXTURE_2D, cloudTex);
-          gl.uniform1i(gl.getUniformLocation(cloudProg, 'uCloudTex'), 4);
-          gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_SHORT, 0);
+            gl.useProgram(atmoProg);
+            bindSphereAttrs(atmoProg, false, false);
+            gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uProj'), false, proj);
+            gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uView'), false, view);
+            gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uModel'), false, model);
+            gl.uniform3f(gl.getUniformLocation(atmoProg, 'uCamPos'), 0, -yOffset, camDist);
+            gl.uniform3f(gl.getUniformLocation(atmoProg, 'uSunDir'), sunDir[0], sunDir[1], sunDir[2]);
+            gl.uniform1f(gl.getUniformLocation(atmoProg, 'uReveal'), reveal);
+            gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_SHORT, 0);
+            gl.depthMask(true);
+          }
 
-          // --- Pass 4: Outer Atmospheric Halo ---
-          gl.cullFace(gl.FRONT);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-
-          gl.useProgram(atmoProg);
-          bindSphereAttrs(atmoProg, false, false);
-          gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uProj'), false, proj);
-          gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uView'), false, view);
-          gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uModel'), false, model);
-          gl.uniform3f(gl.getUniformLocation(atmoProg, 'uCamPos'), 0, 0, camDist);
-          gl.uniform3f(gl.getUniformLocation(atmoProg, 'uSunDir'), sunDir[0], sunDir[1], sunDir[2]);
-          gl.uniform1f(gl.getUniformLocation(atmoProg, 'uReveal'), reveal);
-          gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_SHORT, 0);
-          gl.depthMask(true);
+          earthRaf = requestAnimationFrame(renderEarth);
         }
 
-        rafId = requestAnimationFrame(render);
+        startEarthLoop = function () {
+          if (earthRunning) return;
+          earthRunning = true;
+          lastFrameTime = performance.now();
+          activePointers.clear();
+          earthRaf = requestAnimationFrame(renderEarth);
+        };
+
+        stopEarthLoop = function () {
+          earthRunning = false;
+          if (earthRaf) {
+            cancelAnimationFrame(earthRaf);
+            earthRaf = 0;
+          }
+        };
       }
 
       document.addEventListener('visibilitychange', () => {
         isPageVisible = !document.hidden;
         if (isPageVisible) {
-          lastFrameTime = performance.now();
-          activePointers.clear();
-          rafId = requestAnimationFrame(render);
-        } else if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
+          if (currentScene === 'earth') startEarthLoop();
+          else startCosmosLoop();
+        } else {
+          stopEarthLoop();
+          stopCosmosLoop();
         }
       });
 
-      rafId = requestAnimationFrame(render);
+      // Boot into initial route (#cosmos or default Earth)
+      const initHash = location.hash.replace('#', '');
+      setScene(initHash === 'cosmos' ? 'cosmos' : 'earth', false);
     })();
   </script>
 </body>
