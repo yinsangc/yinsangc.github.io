@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>世界和平 · yinsangc.wwxx.uk</title>
-  <meta name="description" content="世界和平 — 极简高清三维地球主页" />
+  <meta name="description" content="世界和平 — 极简高精度地形三维地球主页" />
   <meta name="theme-color" content="#02050d" />
   <style>
     *, *::before, *::after {
@@ -67,8 +67,8 @@
       inset: -32px -64px;
       background: radial-gradient(
         ellipse at center,
-        rgba(2, 6, 18, 0.52) 0%,
-        rgba(2, 6, 18, 0.20) 48%,
+        rgba(2, 6, 18, 0.46) 0%,
+        rgba(2, 6, 18, 0.16) 48%,
         rgba(2, 6, 18, 0) 76%
       );
       z-index: -1;
@@ -86,7 +86,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 6px 28px rgba(0, 8, 24, 0.88))
+      filter: drop-shadow(0 6px 28px rgba(0, 8, 24, 0.90))
               drop-shadow(0 0 36px rgba(125, 200, 255, 0.34));
     }
 
@@ -104,8 +104,8 @@
       font-weight: 400;
       letter-spacing: 0.62em;
       text-indent: 0.62em;
-      color: rgba(226, 240, 255, 0.80);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88);
+      color: rgba(226, 240, 255, 0.82);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.90);
     }
 
     .footer {
@@ -165,7 +165,7 @@
   </style>
 </head>
 <body>
-  <canvas id="globe" aria-label="可交互高清三维地球动画"></canvas>
+  <canvas id="globe" aria-label="可交互高精度地形三维地球动画"></canvas>
 
   <main class="overlay">
     <div class="title-wrap">
@@ -193,10 +193,10 @@
       }) || canvas.getContext('experimental-webgl');
 
       /* ============================================================
-         1. High-Detail World Geography Polygons (lon, lat)
+         1. High-Detail World Geography, Mountain Ranges & Bathymetry
          ============================================================ */
       const LAND_POLYGONS = [
-        // Eurasia (detailed coastline)
+        // Eurasia
         [
           [-9.0,37.0],[-9.2,39.5],[-9.0,43.0],[-5.5,43.5],[-1.8,43.4],[-1.2,46.0],[-4.8,48.3],
           [-1.5,49.5],[1.8,50.9],[4.4,52.2],[6.5,53.4],[8.6,54.2],[8.2,56.8],[10.6,57.7],
@@ -231,7 +231,6 @@
           [-8.0,4.5],[-13.5,9.0],[-16.8,12.5],[-17.5,14.8],[-16.0,19.5],[-17.0,21.0],
           [-13.0,28.0],[-9.6,31.0],[-6.8,34.0]
         ],
-        // Madagascar
         [[49.3,-12.0],[50.4,-15.5],[47.0,-25.2],[44.0,-24.8],[44.2,-19.8],[46.5,-15.5]],
         // North & Central America
         [
@@ -260,31 +259,28 @@
         [[-82,73],[-66,70],[-62,65],[-66,62],[-76,64],[-80,69]],
         [[-116,72],[-104,72],[-102,69],[-115,69]],
         [[-96,79],[-76,81],[-68,78],[-84,75]],
-        // UK, Ireland, Iceland, Sicily, Sardinia
+        // Europe & Atlantic Islands
         [[-5.5,50.2],[-1.5,50.8],[1.7,52.5],[0.0,54.0],[-2.0,55.8],[-1.8,57.6],[-3.5,58.6],[-5.8,58.0],[-5.0,54.5],[-4.8,51.6]],
         [[-10.0,51.8],[-6.2,52.2],[-5.8,55.0],[-8.5,55.2],[-10.2,53.8]],
         [[-24,64],[-14,64.2],[-14,66.2],[-23,66.2]],
         [[12.5,38.0],[15.5,38.2],[15.0,36.7],[12.8,37.5]],
         [[8.3,41.1],[9.7,41.0],[9.6,39.0],[8.4,39.1]],
-        // Cuba, Hispaniola, Newfoundland
         [[-84.8,22.0],[-80.0,23.1],[-74.2,20.2],[-77.5,19.8],[-82.0,22.1]],
         [[-74.3,18.4],[-68.4,18.5],[-69.5,19.8],[-73.5,19.9]],
         [[-59.2,47.6],[-55.5,51.6],[-52.7,47.5],[-55.8,46.8]],
-        // Japan (Honshu, Hokkaido, Kyushu, Shikoku)
+        // Japan, Sakhalin, Taiwan, Hainan, Sri Lanka
         [[131.0,34.0],[135.2,33.5],[137.0,34.7],[139.8,35.2],[140.9,36.1],[141.9,39.6],[141.3,41.4],[139.9,40.4],[139.0,37.8],[136.6,36.8],[133.2,35.5]],
         [[140.1,41.6],[143.5,42.0],[145.6,43.3],[144.8,44.4],[141.7,45.4],[140.4,43.0]],
         [[130.0,31.3],[131.8,32.0],[131.5,33.8],[129.6,33.2]],
         [[132.4,33.0],[134.6,33.6],[134.3,34.3],[132.8,34.1]],
-        // Sakhalin, Taiwan, Hainan, Sri Lanka
         [[142.0,46.0],[143.5,49.5],[142.8,54.2],[141.8,53.5],[141.8,47.0]],
         [[120.8,22.0],[121.6,23.8],[121.9,25.2],[121.1,25.1],[120.1,23.2]],
         [[108.7,18.5],[110.9,19.9],[110.5,18.3],[109.2,18.2]],
         [[79.8,9.6],[81.8,7.4],[80.6,6.0],[79.7,7.2]],
-        // Philippines (Luzon, Visayas, Mindanao)
+        // Philippines & Indonesia & New Guinea
         [[120.0,18.5],[122.3,18.2],[122.8,14.5],[124.0,12.8],[122.2,13.4],[120.2,14.5],[119.9,16.4]],
         [[122.2,11.6],[125.1,11.3],[124.8,9.8],[122.4,10.2]],
         [[122.2,6.8],[125.6,6.1],[126.4,7.4],[125.8,9.6],[123.5,8.4]],
-        // Indonesia & New Guinea (more natural multi-point outlines)
         [[95.3,5.5],[98.8,3.8],[101.8,1.5],[104.5,-1.2],[105.8,-5.8],[104.0,-5.3],[101.2,-2.8],[98.2,0.8],[96.2,3.6]],
         [[105.4,-6.1],[108.5,-6.7],[111.8,-6.9],[114.4,-8.0],[114.0,-8.6],[110.5,-8.1],[106.5,-7.2]],
         [[115.0,-8.3],[119.5,-8.4],[123.5,-9.8],[122.8,-10.3],[118.2,-8.9],[115.1,-8.7]],
@@ -310,19 +306,104 @@
       ];
 
       const WATER_HOLES = [
-        // Black Sea
         [[28.0,41.2],[31.5,41.4],[37.5,41.2],[41.5,41.6],[39.5,44.6],[36.5,45.2],[33.5,44.8],[31.0,46.4],[28.5,44.0]],
-        // Caspian Sea
         [[47.5,46.8],[52.5,46.5],[53.8,41.5],[53.8,37.0],[49.2,37.2],[49.8,40.2],[47.5,43.0]],
-        // Great Lakes
         [[-92.0,46.8],[-84.5,48.5],[-81.5,45.8],[-76.5,44.2],[-79.0,42.5],[-83.0,42.0],[-87.8,42.2],[-87.5,45.5]],
-        // Lake Victoria
         [[31.7,-1.0],[34.0,-0.4],[34.2,-2.4],[31.8,-2.6]]
       ];
 
-      // Rich global metro clusters for realistic ISS-style night lights [lon, lat, intensity, radiusDeg]
+      // Real-world major continental shelves (bright turquoise shallow seas)
+      const SHALLOW_SHELVES = [
+        // Sunda Shelf (Gulf of Thailand, Java Sea, South China Sea shallows)
+        [[99,14],[106,10],[114,5],[118,-4],[114,-8],[105,-6],[101,2]],
+        // East China Sea & Yellow Sea Shelf
+        [[118,39],[126,38],[127,32],[124,26],[119,24],[121,31],[120,36]],
+        // Sahul Shelf & Great Barrier Reef (N & NE Australia)
+        [[122,-16],[132,-10],[143,-9],[152,-22],[147,-20],[140,-16],[129,-14]],
+        // North Sea & Baltic Shelf
+        [[-5,50],[3,51],[11,56],[19,60],[12,62],[2,60],[-6,57]],
+        // Bahamas & Gulf of Mexico Shelf
+        [[-88,22],[-79,25],[-74,22],[-79,28],[-88,30],[-92,26]],
+        // Patagonia Shelf
+        [[-65,-41],[-57,-40],[-60,-52],[-67,-53]]
+      ];
+
+      // Real-world mountain chains drawn as sculpted polylines: { pts: [[lon,lat]...], widthPx, height }
+      const MOUNTAIN_RANGES = [
+        // Himalayas & Karakoram (highest spine on Earth)
+        { pts: [[72,36],[77,34],[82,30.5],[87,28],[93,28.5],[98,29]], w: 24, h: 1.00 },
+        // Kunlun & Tibetan Plateau Rim
+        { pts: [[75,37],[82,36],[90,35.5],[98,34],[102,31],[100,25]], w: 32, h: 0.86 },
+        // Tianshan & Pamir & Altai
+        { pts: [[71,39],[78,42],[86,43.5],[93,43]], w: 20, h: 0.78 },
+        { pts: [[84,49],[90,48],[98,46.5]], w: 18, h: 0.64 },
+        // Qinling & Daba & Taihang & Changbai (China interior relief)
+        { pts: [[104,34],[110,34],[114,38],[117,41],[127,42.5]], w: 18, h: 0.56 },
+        { pts: [[102,26],[108,26],[115,26.5],[119,28]], w: 20, h: 0.48 },
+        // Verkhoyansk & Stanovoy (Eastern Siberia)
+        { pts: [[126,68],[132,63],[142,61],[156,64]], w: 24, h: 0.60 },
+        { pts: [[116,56],[126,56],[136,55]], w: 20, h: 0.52 },
+        // Ural Mountains
+        { pts: [[60,67],[59,60],[59,53]], w: 14, h: 0.46 },
+        // Caucasus, Zagros & Anatolian Plateau
+        { pts: [[39,44],[45,42],[49,40]], w: 16, h: 0.76 },
+        { pts: [[43,38],[48,34],[54,29],[60,29],[67,34],[72,36]], w: 22, h: 0.72 },
+        { pts: [[28,39],[35,39],[42,39]], w: 16, h: 0.58 },
+        // Alps, Pyrenees, Carpathians & Scandinavian Mountains
+        { pts: [[6,45],[10,46.6],[15,47]], w: 16, h: 0.82 },
+        { pts: [[-2,43],[3,42.5]], w: 10, h: 0.58 },
+        { pts: [[18,49],[24,48],[25,45]], w: 14, h: 0.52 },
+        { pts: [[6,61],[12,65],[19,69]], w: 16, h: 0.58 },
+        // East African Rift & Ethiopian Highlands & Atlas & Drakensberg
+        { pts: [[38,11],[39,7],[36,1],[35,-4],[34,-10]], w: 22, h: 0.72 },
+        { pts: [[-8,31],[-2,34],[6,36]], w: 14, h: 0.60 },
+        { pts: [[28,-28],[29,-31],[24,-33]], w: 14, h: 0.52 },
+        // Andes (continuous dramatic spine)
+        { pts: [[-75,5],[-78,-2],[-75,-12],[-69,-18],[-68,-26],[-70,-35],[-72,-45],[-72,-53]], w: 22, h: 0.94 },
+        // Rockies, Sierra Nevada, Alaska Range, Sierra Madre
+        { pts: [[-152,63],[-138,60],[-126,56],[-117,51],[-111,44],[-106,38],[-104,31],[-100,22],[-96,17]], w: 28, h: 0.82 },
+        { pts: [[-122,46],[-120,39],[-117,34]], w: 15, h: 0.66 },
+        { pts: [[-82,36],[-78,40],[-72,44]], w: 15, h: 0.45 },
+        // Island Arc Mountains (New Guinea, Japan, Taiwan, NZ, Great Dividing Range)
+        { pts: [[135,-4],[141,-5],[147,-8]], w: 14, h: 0.72 },
+        { pts: [[137,36],[140,38.5],[143,43]], w: 10, h: 0.56 },
+        { pts: [[121.0,22.8],[121.4,24.4]], w: 7, h: 0.62 },
+        { pts: [[148,-36],[151,-30],[148,-22]], w: 14, h: 0.48 },
+        { pts: [[168,-45],[171,-43],[175,-39]], w: 10, h: 0.64 }
+      ];
+
+      // Deep ocean trenches (dramatic dark abyssal arcs)
+      const OCEAN_TRENCHES = [
+        // Mariana & Izu-Bonin & Japan & Kuril Trenches
+        { pts: [[142,11],[147,16],[145,24],[142,32],[144,39],[152,45],[162,53]], w: 18, depth: 1.0 },
+        // Philippine & Ryukyu Trench
+        { pts: [[127,7],[126,13],[125,22],[130,27]], w: 15, depth: 0.88 },
+        // Java / Sunda Trench
+        { pts: [[94,3],[100,-5],[108,-10],[118,-11],[125,-9]], w: 18, depth: 0.92 },
+        // Tonga & Kermadec Trench
+        { pts: [[-173,-16],[-175,-24],[-177,-34]], w: 16, depth: 0.94 },
+        // Aleutian Trench
+        { pts: [[166,54],[178,51],[-168,52],[-155,55]], w: 16, depth: 0.85 },
+        // Peru-Chile Trench
+        { pts: [[-82,-6],[-77,-16],[-72,-26],[-74,-38]], w: 18, depth: 0.92 },
+        // Puerto Rico Trench
+        { pts: [[-72,20],[-65,20],[-61,17]], w: 14, depth: 0.82 }
+      ];
+
+      // Mid-ocean ridges (subtly shallower glowing slate-blue underwater mountain chains)
+      const MID_OCEAN_RIDGES = [
+        // Mid-Atlantic Ridge
+        { pts: [[-20,63],[-30,50],[-34,36],[-42,22],[-40,10],[-20,0],[-14,-16],[-14,-34],[-10,-48]], w: 26, h: 0.55 },
+        // Central & Southwest/Southeast Indian Ridge
+        { pts: [[56,12],[66,2],[69,-16],[72,-26],[96,-38],[125,-48],[145,-52]], w: 26, h: 0.52 },
+        { pts: [[68,-26],[52,-36],[30,-44],[10,-50]], w: 22, h: 0.48 },
+        // East Pacific Rise & Hawaiian Seamount Chain
+        { pts: [[-105,16],[-104,2],[-112,-14],[-114,-32],[-118,-50]], w: 28, h: 0.50 },
+        { pts: [[-155,20],[-166,25],[-178,29],[170,38],[166,48]], w: 16, h: 0.44 }
+      ];
+
+      // Major global metro clusters for night city lights [lon, lat, intensity, radiusDeg]
       const CITY_HUBS = [
-        // China & East Asia
         [116.4,39.9,1.0,3.2],[117.2,39.1,0.9,2.4],[114.5,38.0,0.75,2.0],[112.5,37.9,0.65,1.8],
         [121.5,31.2,1.0,3.4],[120.2,30.3,0.92,2.4],[118.8,32.1,0.9,2.4],[117.3,31.8,0.75,2.0],
         [114.3,30.6,0.88,2.5],[112.9,28.2,0.75,2.0],[115.9,28.7,0.7,1.8],[113.3,23.1,1.0,3.2],
@@ -333,43 +414,36 @@
         [102.7,25.0,0.65,1.8],[108.3,22.8,0.65,1.8],[87.6,43.8,0.6,1.8],
         [127.0,37.6,1.0,2.5],[129.1,35.2,0.88,1.8],[139.7,35.7,1.0,3.0],[135.5,34.7,0.95,2.4],
         [136.9,35.2,0.88,2.0],[130.4,33.6,0.78,1.8],[141.3,43.1,0.62,1.6],
-        // SE & South Asia
         [103.8,1.3,0.92,1.8],[101.7,3.1,0.78,1.8],[100.5,13.7,0.92,2.4],[106.7,10.8,0.82,2.0],
         [105.8,21.0,0.78,1.8],[121.0,14.6,0.88,2.0],[106.8,-6.2,0.92,2.4],[112.7,-7.3,0.78,1.8],
         [77.2,28.6,1.0,3.6],[72.9,19.1,0.96,2.8],[77.6,13.0,0.88,2.4],[80.3,13.1,0.82,2.2],
         [88.4,22.6,0.92,2.6],[78.5,17.4,0.82,2.2],[74.3,31.5,0.88,2.6],[67.0,24.9,0.82,2.2],
         [90.4,23.8,0.82,2.0],[72.6,23.0,0.82,2.2],[80.9,26.8,0.8,2.4],
-        // Middle East & Russia
         [55.3,25.2,0.92,2.2],[46.7,24.7,0.82,2.2],[51.4,35.7,0.88,2.4],[44.4,33.3,0.78,2.0],
         [34.8,32.1,0.88,1.8],[29.0,41.0,0.96,2.6],[32.8,39.9,0.78,2.0],[39.2,21.5,0.72,1.8],
         [37.6,55.8,1.0,3.4],[30.3,59.9,0.88,2.2],[60.6,56.8,0.68,2.0],[82.9,55.0,0.68,2.0],
-        // Europe
         [-0.1,51.5,1.0,2.8],[-2.2,53.5,0.88,2.2],[2.3,48.9,1.0,3.0],[4.9,52.4,0.96,2.4],
         [4.4,50.8,0.96,2.4],[7.0,51.4,0.96,2.6],[13.4,52.5,0.92,2.6],[11.6,48.1,0.88,2.2],
         [9.2,45.5,0.96,2.8],[12.5,41.9,0.88,2.2],[14.3,40.8,0.82,2.0],[-3.7,40.4,0.92,2.4],
         [2.2,41.4,0.88,2.0],[-9.1,38.7,0.78,1.8],[21.0,52.2,0.88,2.4],[16.4,48.2,0.82,2.2],
         [14.4,50.1,0.82,2.0],[18.1,59.3,0.78,2.0],[24.9,60.2,0.72,1.8],[23.7,38.0,0.78,1.8],
         [30.5,50.4,0.8,2.2],[26.1,44.4,0.75,2.0],
-        // Africa
         [31.2,30.0,1.0,2.6],[31.0,27.0,0.78,2.0],[32.6,25.7,0.68,1.6],[3.0,36.7,0.78,2.0],
         [-7.6,33.6,0.78,2.0],[3.4,6.5,0.82,2.2],[28.0,-26.2,0.88,2.4],[18.4,-33.9,0.72,1.8],
         [36.8,-1.3,0.68,1.8],
-        // North America
         [-74.0,40.7,1.0,3.4],[-71.1,42.4,0.92,2.4],[-77.0,38.9,0.92,2.6],[-79.4,43.7,0.92,2.6],
         [-73.6,45.5,0.82,2.2],[-87.6,41.9,0.96,3.0],[-83.0,42.3,0.88,2.4],[-84.4,33.7,0.88,2.6],
         [-80.2,25.8,0.92,2.2],[-95.4,29.8,0.96,2.8],[-96.8,32.8,0.96,2.8],[-105.0,39.7,0.78,2.2],
         [-112.1,33.4,0.88,2.2],[-118.2,34.1,1.0,3.0],[-122.4,37.8,0.92,2.4],[-122.3,47.6,0.82,2.2],
         [-99.1,19.4,0.96,2.8],[-103.3,20.7,0.78,2.0],[-100.3,25.7,0.78,2.0],
-        // South America
         [-46.6,-23.6,1.0,3.0],[-43.2,-22.9,0.92,2.2],[-38.5,-13.0,0.72,2.0],[-58.4,-34.6,0.96,2.8],
         [-70.7,-33.4,0.82,2.0],[-77.0,-12.0,0.78,2.0],[-74.1,4.7,0.78,2.0],[-66.9,10.5,0.78,2.0],
-        // Oceania
         [151.2,-33.9,0.92,2.4],[145.0,-37.8,0.88,2.2],[153.0,-27.5,0.78,2.0],[115.9,-32.0,0.68,1.8],
         [174.8,-36.8,0.68,1.6]
       ];
 
       /* ============================================================
-         2. Fast Seamless 3D Value Noise (Optimized for 2048x1024 HD)
+         2. Fast Seamless 3D Value & Ridged Multifractal Noise
          ============================================================ */
       function hash3(ix, iy, iz) {
         let n = (ix * 374761393 + iy * 668265263 + iz * 2147483647) | 0;
@@ -411,6 +485,17 @@
         );
       }
 
+      // Sharp ridged multifractal noise for realistic branching mountain chains & seabed ridges
+      function ridged3(x, y, z) {
+        let r1 = 1.0 - Math.abs(noise3(x, y, z) * 2.0 - 1.0);
+        r1 *= r1;
+        let r2 = 1.0 - Math.abs(noise3(x * 2.18 + 5.2, y * 2.18 - 3.1, z * 2.18 + 1.7) * 2.0 - 1.0);
+        r2 *= r2;
+        let r3 = 1.0 - Math.abs(noise3(x * 4.53 - 1.9, y * 4.53 + 2.8, z * 4.53 - 4.4) * 2.0 - 1.0);
+        r3 *= r3;
+        return r1 * 0.56 + r2 * 0.29 + r3 * 0.15;
+      }
+
       function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
       function smoothstep(e0, e1, x) {
         const t = clamp01((x - e0) / (e1 - e0));
@@ -418,19 +503,18 @@
       }
 
       /* ============================================================
-         3. Build Ultra-HD 2048x1024 Earth Albedo, Relief & City Map
+         3. Build Ultra-HD 2048x1024 Topography + Bathymetry Maps
          ============================================================ */
       function buildEarthTextures() {
         const W = 2048;
         const H = 1024;
 
-        // Draw smooth-cornered continent mask
-        const maskCanvas = document.createElement('canvas');
-        maskCanvas.width = W;
-        maskCanvas.height = H;
-        const mctx = maskCanvas.getContext('2d');
-        mctx.fillStyle = '#000';
-        mctx.fillRect(0, 0, W, H);
+        function makeCanvas() {
+          const c = document.createElement('canvas');
+          c.width = W;
+          c.height = H;
+          return c;
+        }
 
         function drawSmoothPolys(ctx, polys, fill) {
           ctx.fillStyle = fill;
@@ -439,7 +523,6 @@
             const n = poly.length;
             if (n < 3) continue;
             ctx.beginPath();
-            // Midpoint quadratic smoothing eliminates sharp polygon corners
             const xLast = ((poly[n - 1][0] + 180) / 360) * W;
             const yLast = ((90 - poly[n - 1][1]) / 180) * H;
             const x0 = ((poly[0][0] + 180) / 360) * W;
@@ -451,7 +534,6 @@
               const nxt = poly[(i + 1) % n];
               const nx = ((nxt[0] + 180) / 360) * W;
               const ny = ((90 - nxt[1]) / 180) * H;
-              // Avoid wrapping seam artifacts across Antarctica's ±180 edge
               if (Math.abs(cx - nx) > W * 0.5) {
                 ctx.lineTo(cx, cy);
                 ctx.lineTo(nx, ny);
@@ -464,32 +546,95 @@
           }
         }
 
+        function drawChainStrokes(ctx, chains, intensityKey) {
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (let i = 0; i < chains.length; i++) {
+            const ch = chains[i];
+            const pts = ch.pts;
+            const val = ch[intensityKey];
+            ctx.strokeStyle = `rgba(255,255,255,${val.toFixed(2)})`;
+            ctx.lineWidth = ch.w;
+            ctx.beginPath();
+            for (let j = 0; j < pts.length; j++) {
+              const x = ((pts[j][0] + 180) / 360) * W;
+              const y = ((90 - pts[j][1]) / 180) * H;
+              if (j === 0) ctx.moveTo(x, y);
+              else {
+                const px = ((pts[j - 1][0] + 180) / 360) * W;
+                if (Math.abs(x - px) > W * 0.5) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+            }
+            ctx.stroke();
+          }
+        }
+
+        // Land mask
+        const maskCanvas = makeCanvas();
+        const mctx = maskCanvas.getContext('2d');
+        mctx.fillStyle = '#000';
+        mctx.fillRect(0, 0, W, H);
         drawSmoothPolys(mctx, LAND_POLYGONS, '#fff');
         drawSmoothPolys(mctx, WATER_HOLES, '#000');
 
-        // Medium blur for organic fractal coastline transition
-        const coastCanvas = document.createElement('canvas');
-        coastCanvas.width = W;
-        coastCanvas.height = H;
+        // Medium blur for organic coastlines
+        const coastCanvas = makeCanvas();
         const kctx = coastCanvas.getContext('2d');
-        kctx.filter = 'blur(8px)';
+        kctx.filter = 'blur(7px)';
         kctx.drawImage(maskCanvas, 0, 0);
 
-        // Wide blur for turquoise continental shelves & coastal bathymetry
-        const shelfCanvas = document.createElement('canvas');
-        shelfCanvas.width = W;
-        shelfCanvas.height = H;
+        // Wide continental slope + shallow shelf mask
+        const shelfCanvas = makeCanvas();
         const sctx = shelfCanvas.getContext('2d');
-        sctx.filter = 'blur(22px)';
+        sctx.fillStyle = '#000';
+        sctx.fillRect(0, 0, W, H);
+        sctx.filter = 'blur(26px)';
         sctx.drawImage(maskCanvas, 0, 0);
+        // Add authentic wide shallow shelves (Sunda, East China Sea, Sahul, North Sea, Bahamas)
+        sctx.filter = 'blur(20px)';
+        drawSmoothPolys(sctx, SHALLOW_SHELVES, 'rgba(255,255,255,0.68)');
 
-        const coastData = kctx.getImageData(0, 0, W, H).data;
-        const shelfData = sctx.getImageData(0, 0, W, H).data;
+        // Sculpted mountain spine map
+        const mtnCanvas = makeCanvas();
+        const mtctx = mtnCanvas.getContext('2d');
+        mtctx.fillStyle = '#000';
+        mtctx.fillRect(0, 0, W, H);
+        mtctx.filter = 'blur(12px)';
+        drawChainStrokes(mtctx, MOUNTAIN_RANGES, 'h');
+        // Core spine pass for sharp peak crests
+        mtctx.filter = 'blur(4px)';
+        for (let i = 0; i < MOUNTAIN_RANGES.length; i++) {
+          const ch = MOUNTAIN_RANGES[i];
+          mtctx.strokeStyle = `rgba(255,255,255,${(ch.h * 0.65).toFixed(2)})`;
+          mtctx.lineWidth = ch.w * 0.42;
+          mtctx.beginPath();
+          for (let j = 0; j < ch.pts.length; j++) {
+            const x = ((ch.pts[j][0] + 180) / 360) * W;
+            const y = ((90 - ch.pts[j][1]) / 180) * H;
+            if (j === 0) mtctx.moveTo(x, y);
+            else mtctx.lineTo(x, y);
+          }
+          mtctx.stroke();
+        }
 
-        // Night city lights canvas (higher precision pinpoint + glow clusters)
-        const cityCanvas = document.createElement('canvas');
-        cityCanvas.width = W;
-        cityCanvas.height = H;
+        // Ocean trenches & mid-ocean ridges map (R = trench depth, G = mid-ocean ridge lift)
+        const trenchCanvas = makeCanvas();
+        const tctx = trenchCanvas.getContext('2d');
+        tctx.fillStyle = '#000';
+        tctx.fillRect(0, 0, W, H);
+        tctx.filter = 'blur(10px)';
+        drawChainStrokes(tctx, OCEAN_TRENCHES, 'depth');
+
+        const ridgeCanvas = makeCanvas();
+        const rctx = ridgeCanvas.getContext('2d');
+        rctx.fillStyle = '#000';
+        rctx.fillRect(0, 0, W, H);
+        rctx.filter = 'blur(16px)';
+        drawChainStrokes(rctx, MID_OCEAN_RIDGES, 'h');
+
+        // Night city lights
+        const cityCanvas = makeCanvas();
         const cctx = cityCanvas.getContext('2d');
         cctx.fillStyle = '#000';
         cctx.fillRect(0, 0, W, H);
@@ -499,7 +644,6 @@
           seed = (seed * 1664525 + 1013904223) >>> 0;
           return seed * 2.3283064365386963e-10;
         }
-
         for (let i = 0; i < CITY_HUBS.length; i++) {
           const [lon, lat, intensity, radDeg] = CITY_HUBS[i];
           const cx = ((lon + 180) / 360) * W;
@@ -529,9 +673,14 @@
             cctx.fill();
           }
         }
+
+        const coastData = kctx.getImageData(0, 0, W, H).data;
+        const shelfData = sctx.getImageData(0, 0, W, H).data;
+        const mtnData = mtctx.getImageData(0, 0, W, H).data;
+        const trenchData = tctx.getImageData(0, 0, W, H).data;
+        const ridgeData = rctx.getImageData(0, 0, W, H).data;
         const cityData = cctx.getImageData(0, 0, W, H).data;
 
-        // Precompute longitude trig tables for blazing fast 2048x1024 loop
         const cosLonArr = new Float32Array(W);
         const sinLonArr = new Float32Array(W);
         const lonDegArr = new Float32Array(W);
@@ -544,7 +693,10 @@
         }
 
         const dayPixels = new Uint8Array(W * H * 4);
-        const auxPixels = new Uint8Array(W * H * 4); // R: cityLights, G: elevation, B: roughness/snow
+        // auxPixels: R = cityLights, G = continuous physical height (0..124 ocean depth, 127..255 land elev), B = ice/snow mask
+        const auxPixels = new Uint8Array(W * H * 4);
+        // Float32 elevation field for true 3D mesh vertex mountain displacement
+        const landHeightField = new Float32Array(W * H);
 
         for (let y = 0; y < H; y++) {
           const lat = 90 - ((y + 0.5) / H) * 180;
@@ -557,79 +709,126 @@
           const isAntarctica = lat < -63.5 ? 1.0 : 0.0;
 
           for (let x = 0; x < W; x++) {
-            const p4 = (y * W + x) * 4;
+            const idx = y * W + x;
+            const p4 = idx * 4;
             const lon = lonDegArr[x];
 
             const sx = cosLat * cosLonArr[x];
             const sy = sinLat;
             const sz = cosLat * sinLonArr[x];
 
-            // Multi-scale seamless 3D noise for fractal coastlines & terrain biomes
-            const nMacro = fbm3Fast(sx * 4.2 + 1.3, sy * 4.2 + 2.7, sz * 4.2 - 0.9);
-            const nDetail = fbm3Fast(sx * 16.5 - 3.1, sy * 16.5 + 0.6, sz * 16.5 + 4.2);
+            const nMacro = fbm3Fast(sx * 4.4 + 1.3, sy * 4.4 + 2.7, sz * 4.4 - 0.9);
+            const nDetail = fbm3Fast(sx * 17.5 - 3.1, sy * 17.5 + 0.6, sz * 17.5 + 4.2);
+            const nRidge = ridged3(sx * 14.0 + 2.1, sy * 14.0 - 1.4, sz * 14.0 + 3.7);
+            const nFineRidge = ridged3(sx * 30.0 - 4.2, sy * 30.0 + 1.9, sz * 30.0 - 2.3);
 
-            // Organic fractal coastline (smooth curve distance + fractal coastal indentation)
+            // Organic fractal coastline
             const baseCoast = coastData[p4] * 0.00392157;
             const baseShelf = shelfData[p4] * 0.00392157;
-            const coastSignal = baseCoast + (nDetail - 0.5) * 0.42 + (nMacro - 0.5) * 0.14;
+            const coastSignal = baseCoast + (nDetail - 0.5) * 0.40 + (nMacro - 0.5) * 0.14;
             const landMask = smoothstep(0.47, 0.53, coastSignal);
             const waterMask = 1.0 - landMask;
 
-            // --- Ocean bathymetry: abyssal navy -> deep sapphire -> luminous turquoise shelf ---
-            const shallow = smoothstep(0.06, 0.54, baseShelf);
-            const reefGlow = smoothstep(0.32, 0.52, baseCoast) * waterMask;
-            const oceanVar = (nMacro - 0.5) * 18 + (nDetail - 0.5) * 8;
-            const oR = 7 + shallow * 16 + reefGlow * 18 + oceanVar * 0.35;
-            const oG = 31 + shallow * 64 + reefGlow * 68 + oceanVar * 0.65;
-            const oB = 78 + shallow * 82 + reefGlow * 52 + oceanVar * 0.95;
+            // ===========================================================
+            // OCEAN BATHYMETRY (Trenches -> Abyss -> Ridges -> Slope -> Shelf)
+            // ===========================================================
+            const trenchVal = trenchData[p4] * 0.00392157;
+            const midRidgeVal = ridgeData[p4] * 0.00392157;
 
-            // --- Land biomes (satellite color palette) ---
+            // Bathymetry height in [0.0 (Mariana Trench) .. 1.0 (coastal beach)]
+            const abyssNoise = (nMacro - 0.5) * 0.14 + (nRidge - 0.5) * 0.10;
+            const shelfLift = smoothstep(0.06, 0.72, baseShelf) * 0.54 + smoothstep(0.24, 0.52, baseCoast) * 0.24;
+            const midRidgeLift = midRidgeVal * (0.20 + nRidge * 0.22);
+            const trenchDrop = trenchVal * (0.38 + (1.0 - nFineRidge) * 0.12);
+            const bathy = clamp01(0.32 + abyssNoise + shelfLift + midRidgeLift - trenchDrop);
+
+            // Multi-stop realistic NASA/GEBCO ocean depth palette:
+            // 0.00: Trench ink-navy (3, 12, 36)
+            // 0.34: Deep abyssal sapphire (7, 29, 76)
+            // 0.58: Mid-ocean ridge / continental slope cobalt (14, 66, 132)
+            // 0.80: Shallow continental shelf teal-cerulean (22, 128, 178)
+            // 1.00: Coastal turquoise / coral reef shoal (48, 188, 206)
+            let oR, oG, oB;
+            if (bathy < 0.34) {
+              const t = bathy / 0.34;
+              oR = 3 + t * 4;
+              oG = 11 + t * 18;
+              oB = 34 + t * 42;
+            } else if (bathy < 0.60) {
+              const t = (bathy - 0.34) / 0.26;
+              oR = 7 + t * 8;
+              oG = 29 + t * 39;
+              oB = 76 + t * 60;
+            } else if (bathy < 0.82) {
+              const t = (bathy - 0.60) / 0.22;
+              oR = 15 + t * 10;
+              oG = 68 + t * 66;
+              oB = 136 + t * 46;
+            } else {
+              const t = (bathy - 0.82) / 0.18;
+              oR = 25 + t * 28;
+              oG = 134 + t * 56;
+              oB = 182 + t * 26;
+            }
+
+            // ===========================================================
+            // CONTINENTAL BIOMES & SCULPTED 3D MOUNTAIN TOPOGRAPHY
+            // ===========================================================
+            const mtnRaw = mtnData[p4] * 0.00392157;
+            // Broad Tibetan plateau base
+            const tibetBase = Math.exp(-(((lon - 88) / 11) ** 2 + ((lat - 33) / 4.2) ** 2)) * 0.45;
+            const mtnField = clamp01(mtnRaw * 1.15 + tibetBase);
+
+            // Sharp sculpted ridged mountain elevation in [0..1]
+            const lowHills = (0.08 + nMacro * 0.14 + nRidge * 0.12) * smoothstep(0.48, 0.72, coastSignal);
+            const alpineRelief = mtnField * (0.36 + nRidge * 0.48 + nFineRidge * 0.30);
+            const landElev = landMask * clamp01(lowHills + alpineRelief);
+            landHeightField[idx] = landElev;
+
+            // Deserts
             const dSahara = Math.exp(-(((lon - 17) / 34) ** 2 + ((lat - 23) / 9.8) ** 2));
             const dArabia = Math.exp(-(((lon - 47) / 15) ** 2 + ((lat - 24) / 9.0) ** 2));
             const dGobi = Math.exp(-(((lon - 91) / 21) ** 2 + ((lat - 41) / 7.2) ** 2));
             const dAus = Math.exp(-(((lon - 131) / 15) ** 2 + ((lat + 25) / 7.2) ** 2));
             const dUS = Math.exp(-(((lon + 111) / 9.5) ** 2 + ((lat - 33) / 6.8) ** 2));
             const dKalahari = Math.exp(-(((lon - 20) / 7.0) ** 2 + ((lat + 24) / 6.5) ** 2));
-            const desert = clamp01(Math.max(dSahara, dArabia, dGobi * 0.92, dAus * 0.95, dUS * 0.78, dKalahari * 0.75) + (nMacro - 0.5) * 0.28);
+            const desert = clamp01(Math.max(dSahara, dArabia, dGobi * 0.92, dAus * 0.95, dUS * 0.78, dKalahari * 0.75) + (nMacro - 0.5) * 0.26);
 
-            // Mountain ranges (Himalayas/Tibet, Andes, Rockies, Alps, East Africa)
-            const mHimalaya = Math.exp(-(((lon - 87) / 15) ** 2 + ((lat - 32.5) / 5.2) ** 2));
-            const mAndes = Math.exp(-(((lon + 70) / 3.8) ** 2 + ((lat + 22) / 24) ** 2));
-            const mRockies = Math.exp(-(((lon + 112) / 7.0) ** 2 + ((lat - 44) / 13) ** 2));
-            const mAlps = Math.exp(-(((lon - 11) / 6.5) ** 2 + ((lat - 46.5) / 2.6) ** 2));
-            const mountain = clamp01(Math.max(mHimalaya, mAndes * 0.88, mRockies * 0.74, mAlps * 0.65));
-
-            // Polar & alpine ice
+            // Polar & alpine snow
             const polarIce = smoothstep(66 + (nMacro - 0.5) * 12, 76 + (nMacro - 0.5) * 10, absLat);
             const greenlandIce = (lon > -65 && lon < -15 && lat > 61) ? smoothstep(61, 67, lat) * 0.92 : 0;
             const ice = clamp01(Math.max(polarIce, greenlandIce, isAntarctica));
 
-            // Rich multi-toned forest / savanna / temperate plains
-            let lR = 36 + nMacro * 38 + (nDetail - 0.5) * 20 - tropical * 12;
-            let lG = 92 + nMacro * 46 + (nDetail - 0.5) * 22 + tropical * 20 - borealFade * 22;
-            let lB = 40 + nMacro * 20 + (nDetail - 0.5) * 12 - tropical * 10;
+            // Lush green lowlands -> olive foothills -> rocky brown/slate mountains -> gleaming snow peaks
+            let lR = 32 + nMacro * 34 + (nDetail - 0.5) * 20 - tropical * 10;
+            let lG = 88 + nMacro * 44 + (nDetail - 0.5) * 22 + tropical * 22 - borealFade * 22;
+            let lB = 36 + nMacro * 18 + (nDetail - 0.5) * 12 - tropical * 8;
 
-            // Golden ochre / terracotta desert sand
-            const sandR = 196 + (nDetail - 0.5) * 34 + (nMacro - 0.5) * 16;
-            const sandG = 160 + (nDetail - 0.5) * 28 + (nMacro - 0.5) * 14;
-            const sandB = 110 + (nDetail - 0.5) * 20;
+            // Desert ochre/sandstone
+            const sandR = 194 + (nDetail - 0.5) * 32 + (nMacro - 0.5) * 16;
+            const sandG = 156 + (nDetail - 0.5) * 26 + (nMacro - 0.5) * 14;
+            const sandB = 106 + (nDetail - 0.5) * 18;
             lR += (sandR - lR) * desert;
             lG += (sandG - lG) * desert;
             lB += (sandB - lB) * desert;
 
-            // Ridged mountain relief heightmap
-            const ridge = 1.0 - Math.abs(nDetail * 2.0 - 1.0);
-            const elev = landMask * clamp01(0.14 + nMacro * 0.30 + ridge * 0.24 + mountain * (0.52 + ridge * 0.34));
-            const rockMix = smoothstep(0.50, 0.86, elev);
-            const snowPeak = smoothstep(0.75, 0.93, elev);
-            lR += (122 - lR) * rockMix * 0.68;
-            lG += (114 - lG) * rockMix * 0.68;
-            lB += (108 - lB) * rockMix * 0.68;
+            // Mountain rock strata (warm granite brown -> alpine slate grey)
+            const foothill = smoothstep(0.28, 0.58, landElev);
+            const highRock = smoothstep(0.46, 0.78, landElev);
+            const snowPeak = smoothstep(0.68, 0.88, landElev + (nFineRidge - 0.5) * 0.12);
 
-            const totalIce = clamp01(Math.max(ice, snowPeak * 0.88));
-            lR += (236 - lR) * totalIce;
-            lG += (244 - lG) * totalIce;
-            lB += (252 - lB) * totalIce;
+            lR += (118 - lR) * foothill * 0.52;
+            lG += (104 - lG) * foothill * 0.52;
+            lB += (82 - lB) * foothill * 0.52;
+
+            lR += (136 - lR) * highRock * 0.65;
+            lG += (130 - lG) * highRock * 0.65;
+            lB += (126 - lB) * highRock * 0.65;
+
+            const totalIce = clamp01(Math.max(ice, snowPeak * 0.94));
+            lR += (240 - lR) * totalIce;
+            lG += (246 - lG) * totalIce;
+            lB += (253 - lB) * totalIce;
 
             const r = oR * waterMask + lR * landMask;
             const g = oG * waterMask + lG * landMask;
@@ -643,14 +842,20 @@
             const cityVal = (cityData[p4] * 0.00392157) * smoothstep(0.45, 0.72, landMask) * (1.0 - ice * 0.92);
             const citySparkle = clamp01(cityVal * (0.58 + 0.78 * nDetail));
 
+            // Continuous elevation/bathymetry encoding in G channel:
+            // Ocean: 0.00..0.48 (bathy), Land: 0.50..1.00 (landElev)
+            const encodedHeight = waterMask > 0.5
+              ? (bathy * 0.48)
+              : (0.50 + landElev * 0.50);
+
             auxPixels[p4] = (citySparkle * 255) | 0;
-            auxPixels[p4 + 1] = (elev * 255) | 0;
+            auxPixels[p4 + 1] = (clamp01(encodedHeight) * 255) | 0;
             auxPixels[p4 + 2] = (totalIce * 255) | 0;
             auxPixels[p4 + 3] = 255;
           }
         }
 
-        return { W, H, dayPixels, auxPixels };
+        return { W, H, dayPixels, auxPixels, landHeightField };
       }
 
       /* ============================================================
@@ -667,13 +872,6 @@
           const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
           ctx.fillStyle = '#02050d';
           ctx.fillRect(0, 0, w, h);
-          const halo = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.45);
-          halo.addColorStop(0, 'rgba(56,189,248,0.38)');
-          halo.addColorStop(1, 'rgba(2,5,13,0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
-          ctx.fill();
           const grad = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.28, r * 0.1, cx, cy, r);
           grad.addColorStop(0, '#3b82f6');
           grad.addColorStop(0.55, '#1d4ed8');
@@ -689,7 +887,7 @@
       }
 
       /* ============================================================
-         5. WebGL Shaders (Starfield + HD Earth + 3D Cloud Shell + Halo)
+         5. WebGL Shaders (Starfield + Sculpted 3D Relief Earth + Clouds + Halo)
          ============================================================ */
       function compileShader(type, src) {
         const sh = gl.createShader(type);
@@ -714,7 +912,6 @@
         return p;
       }
 
-      // Shared 3D noise GLSL snippet for clouds & micro-relief
       const NOISE_GLSL = `
         float hash31(vec3 p) {
           p = fract(p * vec3(443.897, 441.423, 437.195));
@@ -761,7 +958,6 @@
           vec3 cp = pos;
           cp.xz = cRot * cp.xz;
 
-          // Swirling cyclonic + trade-wind domain warp
           vec3 q = vec3(
             vnoise(cp * 2.6 + vec3(0.0, time * 0.005, 1.4)),
             vnoise(cp * 2.6 + vec3(4.2, -time * 0.004, 2.1)),
@@ -771,11 +967,12 @@
           vec3 warped = cp * 4.1 + (q - 0.5) * 1.65 + vec3(tradeBand, 0.0, -tradeBand);
           float base = fbm5(warped);
           float wispy = vnoise(warped * 3.1 + vec3(2.4, -1.1, 0.8));
-          return smoothstep(0.50, 0.77, base + (wispy - 0.5) * 0.14);
+          // Slightly crisper cloud bands with generous openings to admire mountain relief & bathymetry
+          return smoothstep(0.54, 0.80, base + (wispy - 0.5) * 0.14);
         }
       `;
 
-      // --- Pass 1: Deep Space Starfield + Subtle Milky Way ---
+      // --- Pass 1: Deep Space Starfield & Milky Way ---
       const starVS = `
         attribute vec2 aPos;
         varying vec2 vUv;
@@ -829,7 +1026,6 @@
           float radial = length(p);
           vec3 col = mix(vec3(0.010, 0.024, 0.060), vec3(0.003, 0.006, 0.016), smoothstep(0.0, 0.96, radial));
 
-          // Subtle diagonal Milky Way star dust band
           vec2 mwCoord = vec2(p.x * 0.84 + p.y * 0.54, -p.x * 0.54 + p.y * 0.84);
           float band = exp(-mwCoord.y * mwCoord.y * 12.0);
           float dust = vnoise2(mwCoord * 5.0 + vec2(uRot.x * 0.12, 1.2)) * 0.65
@@ -854,11 +1050,12 @@
         }
       `;
 
-      // --- Pass 2: Ultra-HD Earth Surface Shader ---
+      // --- Pass 2: True 3D-Displaced Mountain Relief + Ocean Bathymetry Earth Shader ---
       const earthVS = `
         attribute vec3 aPos;
         attribute vec3 aNormal;
         attribute vec2 aUv;
+        attribute float aElev;
 
         uniform mat4 uProj;
         uniform mat4 uView;
@@ -868,11 +1065,15 @@
         varying vec3 vWorldNormal;
         varying vec3 vWorldPos;
         varying vec2 vUv;
+        varying float vElev;
 
         void main() {
+          // Physical 3D mountain extrusion along outward sphere normal
+          vec3 displaced = aPos + aNormal * (aElev * 0.024);
           vObjPos = aPos;
           vUv = aUv;
-          vec4 wp = uModel * vec4(aPos, 1.0);
+          vElev = aElev;
+          vec4 wp = uModel * vec4(displaced, 1.0);
           vWorldPos = wp.xyz;
           vWorldNormal = normalize(mat3(uModel) * aNormal);
           gl_Position = uProj * uView * wp;
@@ -886,6 +1087,7 @@
         varying vec3 vWorldNormal;
         varying vec3 vWorldPos;
         varying vec2 vUv;
+        varying float vElev;
 
         uniform sampler2D uDayTex;
         uniform sampler2D uAuxTex;
@@ -901,75 +1103,112 @@
 
           vec3 albedo = daySample.rgb;
           float waterMask = daySample.a;
+          float landMask = 1.0 - waterMask;
           float cityMask = auxSample.r;
-          float elev = auxSample.g;
+          float encodedH = auxSample.g;
           float iceMask = auxSample.b;
 
           vec3 N = normalize(vWorldNormal);
           vec3 V = normalize(uCamPos - vWorldPos);
           vec3 L = normalize(uSunDir);
 
-          // High-resolution terrain normal mapping + GPU micro-detail relief
-          vec2 texel = vec2(1.0 / 2048.0, 1.0 / 1024.0);
-          float hR = texture2D(uAuxTex, vUv + vec2(texel.x, 0.0)).g;
-          float hL = texture2D(uAuxTex, vUv - vec2(texel.x, 0.0)).g;
-          float hU = texture2D(uAuxTex, vUv - vec2(0.0, texel.y)).g;
-          float hD = texture2D(uAuxTex, vUv + vec2(0.0, texel.y)).g;
+          // 3x3 Sobel gradient on the 2048x1024 elevation + bathymetry field
+          vec2 t = vec2(1.0 / 2048.0, 1.0 / 1024.0);
+          float hTL = texture2D(uAuxTex, vUv + vec2(-t.x, -t.y)).g;
+          float hT  = texture2D(uAuxTex, vUv + vec2( 0.0, -t.y)).g;
+          float hTR = texture2D(uAuxTex, vUv + vec2( t.x, -t.y)).g;
+          float hL  = texture2D(uAuxTex, vUv + vec2(-t.x,  0.0)).g;
+          float hR  = texture2D(uAuxTex, vUv + vec2( t.x,  0.0)).g;
+          float hBL = texture2D(uAuxTex, vUv + vec2(-t.x,  t.y)).g;
+          float hB  = texture2D(uAuxTex, vUv + vec2( 0.0,  t.y)).g;
+          float hBR = texture2D(uAuxTex, vUv + vec2( t.x,  t.y)).g;
 
-          // GPU micro-detail noise adds infinite crispness on land when zoomed in
-          float micro = vnoise(vObjPos * 42.0) * 0.6 + vnoise(vObjPos * 96.0) * 0.4;
-          albedo *= mix(1.0, 0.90 + micro * 0.22, (1.0 - waterMask) * (1.0 - iceMask * 0.7));
+          float gx = (hTR + 2.0 * hR + hBR) - (hTL + 2.0 * hL + hBL);
+          float gy = (hBL + 2.0 * hB + hBR) - (hTL + 2.0 * hT + hTR);
 
-          float dHx = (hR - hL) * (1.0 - waterMask);
-          float dHy = (hU - hD) * (1.0 - waterMask);
+          // High-frequency GPU ridged micro-relief for jagged mountain crags & seabed texture
+          vec3 pNorm = normalize(vObjPos);
+          float rMicro1 = 1.0 - abs(vnoise(pNorm * 58.0) * 2.0 - 1.0);
+          float rMicro2 = 1.0 - abs(vnoise(pNorm * 124.0) * 2.0 - 1.0);
+          float microRidge = rMicro1 * rMicro1 * 0.65 + rMicro2 * rMicro2 * 0.35;
+
+          float landElev = clamp((encodedH - 0.50) * 2.0, 0.0, 1.0) * landMask;
+          float bathyDepth = clamp(encodedH / 0.48, 0.0, 1.0);
+
+          // Modulate land albedo subtly with high-frequency mountain crags & canyon shading
+          albedo *= mix(1.0, 0.86 + microRidge * 0.30, landMask * (0.35 + landElev * 0.65) * (1.0 - iceMask * 0.55));
+
+          // Tangent frame on sphere (T points East, B points South matching +v)
           vec3 T = normalize(cross(vec3(0.0, 1.0, 0.0001), N));
           vec3 B = cross(N, T);
-          vec3 bumpedN = normalize(N - T * dHx * 3.8 - B * dHy * 3.8);
+
+          // Strong sculpted normal perturbation on mountains + subtle seabed relief in oceans
+          float landBumpStrength = 5.4 * (0.45 + landElev * 0.95);
+          float seaBumpStrength = 1.35; // Reveals ocean trenches, ridges & continental slopes!
+          float bumpScale = mix(landBumpStrength, seaBumpStrength, waterMask);
+
+          // Add GPU micro-slope perturbation inside mountains
+          float eps = 0.003;
+          float mDx = (vnoise((pNorm + vec3(eps, 0.0, 0.0)) * 68.0) - vnoise((pNorm - vec3(eps, 0.0, 0.0)) * 68.0));
+          float mDy = (vnoise((pNorm + vec3(0.0, eps, 0.0)) * 68.0) - vnoise((pNorm - vec3(0.0, eps, 0.0)) * 68.0));
+          float microBump = landMask * (0.18 + landElev * 0.82) * 0.42;
+
+          vec3 reliefN = normalize(N - T * (gx * bumpScale + mDx * microBump) - B * (gy * bumpScale + mDy * microBump));
+
+          // Valley ambient occlusion: deepen crevices between raised mountain ridges
+          float avgNeighbor = (hT + hB + hL + hR) * 0.25;
+          float cavity = clamp((avgNeighbor - encodedH) * 9.0, -0.25, 0.35);
+          float ao = 1.0 - clamp(cavity, 0.0, 0.32) * landMask;
 
           float ndotl = dot(N, L);
-          float bumpedDiff = max(dot(bumpedN, L), 0.0);
+          float reliefDiff = max(dot(reliefN, L), 0.0);
+          // Blend smooth surface light & sculpted relief light so mountains cast crisp sunlit slopes
+          float diffuse = mix(reliefDiff, max(ndotl, 0.0) * 0.45 + reliefDiff * 0.55, waterMask * 0.65);
           float dayFactor = smoothstep(-0.15, 0.22, ndotl);
 
           // Projected shadow cast by the elevated 3D cloud shell
-          vec3 shadowPos = normalize(vObjPos + vec3(0.012, -0.005, 0.008));
+          vec3 shadowPos = normalize(vObjPos + vec3(0.013, -0.005, 0.009));
           float cShadow = 1.0 - sampleCloudField(shadowPos, uTime) * 0.34;
 
-          // Day lighting
-          vec3 sunCol = vec3(1.05, 1.02, 0.97);
-          vec3 dayLit = albedo * (0.075 + bumpedDiff * 1.24 * cShadow) * sunCol;
+          vec3 sunCol = vec3(1.06, 1.02, 0.97);
+          vec3 dayLit = albedo * (0.07 + diffuse * 1.28 * ao * cShadow) * sunCol;
 
-          // Dual-lobe realistic ocean sun specular glint (tight sun disc + broad sky sheen)
+          // Subtle subsurface turquoise glow in shallow tropical continental shelves under direct sun
+          float shallowGlow = smoothstep(0.68, 0.98, bathyDepth) * waterMask * max(ndotl, 0.0);
+          dayLit += vec3(0.04, 0.26, 0.30) * shallowGlow * 0.42 * cShadow;
+
+          // Crisp water-surface sun specular glint (computed on smooth sea-surface N, not seabed!)
           vec3 H = normalize(L + V);
           float ndoth = max(dot(N, H), 0.0);
-          float oceanGlint = (pow(ndoth, 64.0) * 0.68 + pow(ndoth, 14.0) * 0.14) * waterMask * smoothstep(0.0, 0.35, ndotl);
-          dayLit += vec3(0.76, 0.89, 1.00) * oceanGlint * cShadow;
+          float oceanGlint = (pow(ndoth, 72.0) * 0.72 + pow(ndoth, 16.0) * 0.14) * waterMask * smoothstep(0.0, 0.35, ndotl);
+          dayLit += vec3(0.76, 0.90, 1.00) * oceanGlint * cShadow;
 
-          // Night side (deep midnight earthshine + vivid ISS-style golden city lights)
-          vec3 nightBase = albedo * vec3(0.018, 0.032, 0.068);
+          // Night side (midnight earthshine + ISS-style golden city lights)
+          vec3 nightBase = albedo * vec3(0.016, 0.030, 0.066);
           float nightFactor = smoothstep(0.12, -0.24, ndotl);
           vec3 cityCol = mix(vec3(1.0, 0.56, 0.18), vec3(1.0, 0.90, 0.62), smoothstep(0.15, 0.85, cityMask));
           vec3 nightLit = nightBase + cityCol * pow(cityMask, 0.82) * nightFactor * 1.95;
 
           vec3 surfaceCol = mix(nightLit, dayLit, dayFactor);
 
-          // Warm golden-coral atmospheric scattering right on the day/night terminator
+          // Warm golden-coral sunset band along terminator (catches elevated snowy peaks!)
           float twilight = exp(-pow((ndotl + 0.015) * 6.0, 2.0));
-          surfaceCol += vec3(0.58, 0.24, 0.09) * twilight * 0.16;
+          surfaceCol += vec3(0.60, 0.25, 0.10) * twilight * (0.15 + landElev * 0.18);
 
-          // Rayleigh atmospheric rim glow hugging the horizon
+          // Rayleigh atmospheric rim glow
           float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
           float sunRim = smoothstep(-0.35, 0.68, ndotl);
           vec3 atmoCol = mix(vec3(0.09, 0.28, 0.72), vec3(0.32, 0.74, 1.00), sunRim);
           surfaceCol += atmoCol * fresnel * (0.24 + 0.78 * sunRim);
 
-          // Filmic tone mapping
+          // Filmic tone curve
           surfaceCol = surfaceCol / (surfaceCol + vec3(0.84)) * 1.56;
 
           gl_FragColor = vec4(surfaceCol, 1.0);
         }
       `;
 
-      // --- Pass 3: Dedicated Elevated 3D Volumetric Cloud Shell (r = 1.013) ---
+      // --- Pass 3: Dedicated Elevated 3D Cloud Shell (r = 1.028, clears tallest displaced peaks!) ---
       const cloudVS = `
         attribute vec3 aPos;
         attribute vec3 aNormal;
@@ -981,7 +1220,7 @@
         varying vec3 vWorldPos;
         void main() {
           vObjPos = aPos;
-          vec4 wp = uModel * vec4(aPos * 1.013, 1.0);
+          vec4 wp = uModel * vec4(aPos * 1.028, 1.0);
           vWorldPos = wp.xyz;
           vWorldNormal = normalize(mat3(uModel) * aNormal);
           gl_Position = uProj * uView * wp;
@@ -1008,7 +1247,6 @@
           vec3 L = normalize(uSunDir);
           float ndotl = dot(N, L);
 
-          // Soft sunlit pearly white clouds + warm sunset orange at terminator + cool blue night clouds
           float dayMix = smoothstep(-0.20, 0.22, ndotl);
           float twilight = exp(-pow((ndotl + 0.02) * 5.2, 2.0));
           vec3 dayCloud = vec3(0.97, 0.985, 1.0) * (0.18 + max(ndotl, 0.0) * 0.96);
@@ -1016,16 +1254,15 @@
           vec3 nightCloud = vec3(0.025, 0.048, 0.095);
           vec3 col = mix(nightCloud, dayCloud, dayMix);
 
-          // Subtle atmospheric tint near grazing limb
           float limb = pow(1.0 - max(dot(N, V), 0.0), 2.8);
           col = mix(col, vec3(0.45, 0.78, 1.0), limb * 0.32 * dayMix);
 
-          float alpha = c * 0.78 * (0.48 + 0.52 * dayMix);
+          float alpha = c * 0.72 * (0.48 + 0.52 * dayMix);
           gl_FragColor = vec4(col, alpha);
         }
       `;
 
-      // --- Pass 4: Outer Atmospheric Halo (Back-face r = 1.18) ---
+      // --- Pass 4: Outer Atmospheric Halo (r = 1.19) ---
       const atmoVS = `
         attribute vec3 aPos;
         attribute vec3 aNormal;
@@ -1035,7 +1272,7 @@
         varying vec3 vWorldNormal;
         varying vec3 vWorldPos;
         void main() {
-          vec4 wp = uModel * vec4(aPos * 1.18, 1.0);
+          vec4 wp = uModel * vec4(aPos * 1.19, 1.0);
           vWorldPos = wp.xyz;
           vWorldNormal = normalize(mat3(uModel) * aNormal);
           gl_Position = uProj * uView * wp;
@@ -1070,11 +1307,15 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
-      // High-density 96 x 128 sphere mesh for razor-smooth curved silhouette
-      function createSphere(latBands, lonBands) {
+      // Build textures first so we can bake true 3D mountain vertex heights into the high-res sphere!
+      const texData = buildEarthTextures();
+
+      // Ultra-dense 128 x 192 sphere mesh (24,769 verts) with baked 3D mountain elevation attribute
+      function createTerrainSphere(latBands, lonBands, heightField, texW, texH) {
         const positions = [];
         const normals = [];
         const uvs = [];
+        const elevs = [];
         const indices = [];
 
         for (let y = 0; y <= latBands; y++) {
@@ -1082,6 +1323,7 @@
           const theta = v * Math.PI;
           const sinT = Math.sin(theta);
           const cosT = Math.cos(theta);
+          const py = Math.min(texH - 1, Math.floor(v * (texH - 1)));
 
           for (let x = 0; x <= lonBands; x++) {
             const u = x / lonBands;
@@ -1090,9 +1332,24 @@
             const ny = cosT;
             const nz = sinT * Math.cos(lonRad);
 
+            const px = Math.min(texW - 1, Math.floor(u * (texW - 1)));
+            // Small 3x3 smoothed sample for clean 3D geometric mountain silhouette
+            const pxL = (px - 1 + texW) % texW;
+            const pxR = (px + 1) % texW;
+            const pyU = Math.max(0, py - 1);
+            const pyD = Math.min(texH - 1, py + 1);
+            const h = (
+              heightField[py * texW + px] * 4 +
+              heightField[py * texW + pxL] +
+              heightField[py * texW + pxR] +
+              heightField[pyU * texW + px] +
+              heightField[pyD * texW + px]
+            ) * 0.125;
+
             positions.push(nx, ny, nz);
             normals.push(nx, ny, nz);
             uvs.push(u, v);
+            elevs.push(h);
           }
         }
 
@@ -1117,16 +1374,19 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
 
+        const elevBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, elevBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(elevs), gl.STATIC_DRAW);
+
         const idxBuf = gl.createBuffer();
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
 
-        return { posBuf, normBuf, uvBuf, idxBuf, count: indices.length };
+        return { posBuf, normBuf, uvBuf, elevBuf, idxBuf, count: indices.length };
       }
 
-      const sphere = createSphere(96, 128);
+      const sphere = createTerrainSphere(128, 192, texData.landHeightField, texData.W, texData.H);
 
-      // Enable anisotropic filtering if available for extra crisp oblique terrain
       const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') ||
                        gl.getExtension('MOZ_EXT_texture_filter_anisotropic') ||
                        gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
@@ -1147,7 +1407,6 @@
         return tex;
       }
 
-      const texData = buildEarthTextures();
       const dayTex = createDataTexture(texData.W, texData.H, texData.dayPixels);
       const auxTex = createDataTexture(texData.W, texData.H, texData.auxPixels);
 
@@ -1199,8 +1458,8 @@
       /* ============================================================
          7. Interactive Camera, Inertia & Responsive Sizing
          ============================================================ */
-      let rotY = -1.88;
-      let rotX = 0.42;
+      let rotY = -1.86;
+      let rotX = 0.40;
       let velY = 0;
       let velX = 0;
       let camDist = 3.55;
@@ -1265,18 +1524,19 @@
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
         markInteracted();
-        targetDist = Math.max(1.85, Math.min(5.2, targetDist + e.deltaY * 0.0018));
+        targetDist = Math.max(1.75, Math.min(5.2, targetDist + e.deltaY * 0.0018));
       }, { passive: false });
 
       /* ============================================================
          8. Render Loop
          ============================================================ */
       const startTime = performance.now();
-      const sunRaw = [0.78, 0.34, 0.56];
+      // Slightly more raking sunlight to sculpt mountain peaks & valleys dramatically
+      const sunRaw = [0.84, 0.30, 0.48];
       const sunLen = Math.hypot(sunRaw[0], sunRaw[1], sunRaw[2]);
       const sunDir = [sunRaw[0] / sunLen, sunRaw[1] / sunLen, sunRaw[2] / sunLen];
 
-      function bindSphereAttrs(prog, needUv) {
+      function bindSphereAttrs(prog, needUv, needElev) {
         const aPos = gl.getAttribLocation(prog, 'aPos');
         gl.bindBuffer(gl.ARRAY_BUFFER, sphere.posBuf);
         gl.enableVertexAttribArray(aPos);
@@ -1291,9 +1551,20 @@
 
         if (needUv) {
           const aUv = gl.getAttribLocation(prog, 'aUv');
-          gl.bindBuffer(gl.ARRAY_BUFFER, sphere.uvBuf);
-          gl.enableVertexAttribArray(aUv);
-          gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+          if (aUv >= 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, sphere.uvBuf);
+            gl.enableVertexAttribArray(aUv);
+            gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+          }
+        }
+
+        if (needElev) {
+          const aElev = gl.getAttribLocation(prog, 'aElev');
+          if (aElev >= 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, sphere.elevBuf);
+            gl.enableVertexAttribArray(aElev);
+            gl.vertexAttribPointer(aElev, 1, gl.FLOAT, false, 0, 0);
+          }
         }
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sphere.idxBuf);
@@ -1334,7 +1605,7 @@
         const tilt = mat4RotZ(-0.22);
         const model = mat4Mul(mat4Mul(mat4RotX(rotX), tilt), mat4RotY(rotY));
 
-        // --- Pass 2: Ultra-HD 3D Earth Surface ---
+        // --- Pass 2: Sculpted 3D Mountain Relief + Bathymetry Earth ---
         gl.enable(gl.DEPTH_TEST);
         gl.depthMask(true);
         gl.enable(gl.CULL_FACE);
@@ -1342,7 +1613,7 @@
         gl.disable(gl.BLEND);
 
         gl.useProgram(earthProg);
-        bindSphereAttrs(earthProg, true);
+        bindSphereAttrs(earthProg, true, true);
         gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uProj'), false, proj);
         gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uView'), false, view);
         gl.uniformMatrix4fv(gl.getUniformLocation(earthProg, 'uModel'), false, model);
@@ -1360,14 +1631,14 @@
 
         gl.drawElements(gl.TRIANGLES, sphere.count, gl.UNSIGNED_SHORT, 0);
 
-        // --- Pass 3: Dedicated Elevated 3D Cloud Shell (True Parallax Depth) ---
+        // --- Pass 3: Dedicated Elevated 3D Cloud Shell ---
         gl.depthMask(false);
         gl.cullFace(gl.BACK);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
         gl.useProgram(cloudProg);
-        bindSphereAttrs(cloudProg, false);
+        bindSphereAttrs(cloudProg, false, false);
         gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uProj'), false, proj);
         gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uView'), false, view);
         gl.uniformMatrix4fv(gl.getUniformLocation(cloudProg, 'uModel'), false, model);
@@ -1381,7 +1652,7 @@
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
         gl.useProgram(atmoProg);
-        bindSphereAttrs(atmoProg, false);
+        bindSphereAttrs(atmoProg, false, false);
         gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uProj'), false, proj);
         gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uView'), false, view);
         gl.uniformMatrix4fv(gl.getUniformLocation(atmoProg, 'uModel'), false, model);
